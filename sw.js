@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brick-ninja-v3';
+const CACHE_NAME = 'brick-ninja-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -24,19 +24,26 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = event.request.url;
-  // Never cache Google Apps Script API calls
-  if (url.includes('script.google.com') || url.includes('script.googleusercontent.com')) {
+  if (
+    event.request.method !== 'GET' ||
+    url.includes('script.google.com') ||
+    url.includes('script.googleusercontent.com')
+  ) {
     return;
   }
+
+  // Network-first: always pull latest GitHub updates online, fallback to cache offline
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request).then(resp => {
-        if (event.request.method === 'GET' && resp.ok) {
+    fetch(event.request)
+      .then(resp => {
+        if (resp && resp.ok) {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then(c => c.put(event.request, clone));
         }
         return resp;
-      }).catch(() => caches.match('./index.html'));
-    })
+      })
+      .catch(() =>
+        caches.match(event.request).then(cached => cached || caches.match('./index.html'))
+      )
   );
 });
