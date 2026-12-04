@@ -123,7 +123,6 @@
 		}
 		.pause-btn > div::after { right: 0; }
 
-		/* Live Multiplayer Roster on HUD */
 		.mp-hud {
 			position: fixed;
 			top: max(56px, calc(env(safe-area-inset-top) + 46px));
@@ -158,7 +157,6 @@
 			flex-shrink: 0;
 		}
 
-		/* Chaos Meter + Target Fire Controls */
 		.chaos-hud {
 			position: fixed;
 			bottom: max(28px, calc(env(safe-area-inset-bottom) + 18px));
@@ -233,13 +231,12 @@
 		}
 		.prism-banner.active { display: block; }
 
-		/* Floating Banner Toasts */
 		.toast {
 			position: fixed;
 			top: 22%;
 			left: 50%;
 			transform: translate(-50%, -50%) scale(0.9);
-			background: rgba(10, 16, 24, 0.86);
+			background: rgba(10, 16, 24, 0.88);
 			border: 1px solid rgba(255,255,255,0.25);
 			padding: 8px 16px;
 			border-radius: 10px;
@@ -335,9 +332,9 @@
 
 		.panel {
 			width: min(370px, 92vw);
-			max-height: 82dvh;
+			max-height: 84dvh;
 			overflow-y: auto;
-			background: rgba(20, 29, 38, 0.84);
+			background: rgba(20, 29, 38, 0.86);
 			border: 1px solid rgba(255, 255, 255, 0.14);
 			border-radius: 16px;
 			padding: 18px 16px;
@@ -356,17 +353,17 @@
 		}
 		h2 {
 			font-size: 1.15rem;
-			margin: 0 0 6px;
+			margin: 0 0 4px;
 			color: #aaddff;
 		}
 		.sub-status {
 			font-size: 12px;
 			color: rgba(255,255,255,0.68);
-			margin-bottom: 6px;
+			margin-bottom: 4px;
 		}
 		.online-badge {
 			display: inline-block;
-			padding: 3px 9px;
+			padding: 3px 10px;
 			border-radius: 12px;
 			font-size: 11px;
 			background: rgba(255,255,255,0.1);
@@ -395,7 +392,8 @@
 			color: #fff;
 			transition: background 0.2s, transform 0.12s;
 		}
-		button:active {
+		button:disabled { opacity: 0.5; cursor: default; }
+		button:active:not(:disabled) {
 			transform: scale(0.97);
 			background: rgba(255, 255, 255, 0.22);
 		}
@@ -406,7 +404,7 @@
 		button.small-btn {
 			width: auto;
 			padding: 8px 14px;
-			font-size: 0.88rem;
+			font-size: 0.86rem;
 		}
 		.btn-row {
 			display: flex;
@@ -429,7 +427,6 @@
 		}
 		input:focus, select:focus { border-color: #67d7f0; }
 
-		/* Blade Cosmetic Cards */
 		.blade-grid {
 			display: grid;
 			grid-template-columns: 1fr 1fr;
@@ -453,10 +450,9 @@
 			margin: 6px 0;
 		}
 
-		/* Leaderboard & Room Lists */
 		.list-box {
 			width: 100%;
-			max-height: 240px;
+			max-height: 220px;
 			overflow-y: auto;
 			display: flex;
 			flex-direction: column;
@@ -470,6 +466,7 @@
 			border-radius: 8px;
 			background: rgba(255,255,255,0.06);
 			font-size: 13px;
+			gap: 8px;
 		}
 		.room-code-big {
 			font-size: 2.2rem;
@@ -477,7 +474,7 @@
 			color: #67d7f0;
 			margin: 4px 0;
 		}
-		.msg-error { color: #ff6b81; font-size: 12px; min-height: 16px; }
+		.msg-error { color: #ff6b81; font-size: 12px; min-height: 16px; word-break: break-word; }
 		.msg-ok { color: #a6e02c; font-size: 12px; min-height: 16px; }
 
 		.legend-box {
@@ -499,19 +496,16 @@
 		a { color: #aaddff; }
 
 		@media (min-width: 1025px) {
-			button:hover { background: rgba(255, 255, 255, 0.18); }
+			button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
 		}
 	</style>
 </head>
 <body>
-	<!-- Game canvas -->
 	<canvas id="c"></canvas>
 
-	<!-- Toast & Prism Banner -->
 	<div class="toast" id="toast"></div>
 	<div class="prism-banner" id="prismBanner">PRISM CHAOS! DEAL MAX DAMAGE!</div>
 
-	<!-- Gameplay HUD -->
 	<div class="hud">
 		<div class="hud__score">
 			<div class="score-lbl"></div>
@@ -536,9 +530,7 @@
 		</div>
 	</div>
 
-	<!-- Menu System -->
 	<div class="menus">
-		<!-- MAIN MENU -->
 		<div class="menu menu--main">
 			<h1>BRICK NINJA</h1>
 			<div class="online-badge" id="userBadge">Guest • Offline</div>
@@ -552,7 +544,6 @@
 			<div class="credits">3D Slice Engine • <a href="https://codepen.io/AE_gno" target="_blank" rel="noopener noreferrer">MZH</a></div>
 		</div>
 
-		<!-- SOLO MODE SELECT -->
 		<div class="menu menu--play">
 			<div class="panel">
 				<h2>SOLO MODES</h2>
@@ -569,7 +560,6 @@
 			</div>
 		</div>
 
-		<!-- BLADE COSMETICS -->
 		<div class="menu menu--blades">
 			<div class="panel">
 				<h2>BLADE COSMETICS</h2>
@@ -579,15 +569,14 @@
 			</div>
 		</div>
 
-		<!-- ACCOUNT & OFFLINE SYNC -->
 		<div class="menu menu--auth">
 			<div class="panel">
 				<h2>ACCOUNT &amp; SYNC</h2>
 				<div id="authLoggedInBox" style="display:none; width:100%;">
 					<div class="sub-status" id="authProfileTxt"></div>
 					<div class="sub-status" id="authSyncTxt"></div>
-					<div class="btn-row">
-						<button type="button" class="small-btn primary" id="manualSyncBtn">SYNC NOW</button>
+					<div class="btn-row" style="margin-top:8px;">
+						<button type="button" class="small-btn primary" id="manualSyncBtn">SYNC TO GLOBAL</button>
 						<button type="button" class="small-btn" id="logoutBtn">LOG OUT</button>
 					</div>
 				</div>
@@ -601,31 +590,35 @@
 					<input id="authPass" type="password" placeholder="Password (4+ chars)" autocomplete="current-password">
 					<div class="msg-error" id="authMsg"></div>
 					<button type="button" class="primary" id="authSubmitBtn" style="width:100%;">CREATE ACCOUNT</button>
-					<div class="sub-status">Sign-up is online once (emails a copy). Solo play works 100% offline &amp; auto-syncs scores online.</div>
+					<div class="sub-status">Sign-up is online once (emails a copy). Offline high scores upload automatically when you sign in &amp; reconnect.</div>
 				</div>
 				<button type="button" class="small-btn back-main-btn">BACK</button>
 			</div>
 		</div>
 
-		<!-- LEADERBOARD -->
 		<div class="menu menu--lb">
 			<div class="panel">
-				<h2>GLOBAL LEADERBOARD</h2>
+				<h2>LEADERBOARD</h2>
 				<div class="btn-row">
-					<button type="button" class="small-btn primary" id="lbTimedBtn">TIMED</button>
-					<button type="button" class="small-btn" id="lbUnlimitedBtn">UNLIMITED</button>
+					<button type="button" class="small-btn primary" id="lbScopeOfflineBtn" style="flex:1;">OFFLINE</button>
+					<button type="button" class="small-btn" id="lbScopeGlobalBtn" style="flex:1;">GLOBAL</button>
+				</div>
+				<div class="btn-row">
+					<button type="button" class="small-btn primary" id="lbTimedBtn" style="flex:1;">TIMED</button>
+					<button type="button" class="small-btn" id="lbUnlimitedBtn" style="flex:1;">UNLIMITED</button>
 				</div>
 				<div class="list-box" id="lbList"></div>
 				<div class="sub-status" id="lbStatus"></div>
+				<button type="button" class="small-btn primary" id="lbSyncBtn" style="width:100%;">SYNC OFFLINE SCORES TO GLOBAL</button>
 				<button type="button" class="small-btn back-main-btn">BACK</button>
 			</div>
 		</div>
 
-		<!-- MULTIPLAYER LOBBY -->
 		<div class="menu menu--mp">
 			<div class="panel">
 				<h2>MULTIPLAYER (2-5P)</h2>
 				<div id="mpSetupBox" style="width:100%; display:flex; flex-direction:column; gap:8px;">
+					<div class="sub-status" id="mpIdentityLbl"></div>
 					<select id="mpModeSelect">
 						<option value="mp_unlimited">MP UNLIMITED — Color-Coded Survival</option>
 						<option value="mp_timed">MP TIMED — 5 Min Last Timer Standing</option>
@@ -657,7 +650,6 @@
 			</div>
 		</div>
 
-		<!-- PAUSE MENU -->
 		<div class="menu menu--pause">
 			<div class="panel">
 				<h1>PAUSED</h1>
@@ -666,7 +658,6 @@
 			</div>
 		</div>
 
-		<!-- GAME OVER / RESULT MENU -->
 		<div class="menu menu--score">
 			<div class="panel">
 				<h1 id="resultTitle">GAME OVER</h1>
@@ -681,11 +672,10 @@
 
 	<script>
 		// ============================================================================
-		// CONFIGURATION — PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
+		// CONFIGURATION
 		// ============================================================================
 		const API_URL = 'https://script.google.com/macros/s/AKfycbyJYhfN1FWIN7jE_-Hw2s1wIolFYcuc9-5SUWEZLcGZhscd4GbAGnPymTbqGfJHUyHs4A/exec';
 
-		// Register Offline Service Worker
 		if ('serviceWorker' in navigator) {
 			window.addEventListener('load', () => {
 				navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -711,7 +701,6 @@
 		const COLOR_BY_NAME = { RED, BLUE, GREEN, YELLOW, PINK, ORANGE };
 		const allColors = [RED, BLUE, GREEN, YELLOW, PINK, ORANGE, GOLD, SHATTER_C, CURSE_C, PRISM_C];
 
-		// Cosmetics: Blades
 		const BLADES = [
 			{ id: 'ice',     name: 'Ice Katana',    unlockCubes: 0,    trail: 'rgba(170,221,255,0.75)', core: '#ffffff', spark: 'rgba(170,221,255,0.95)', swatch: 'linear-gradient(90deg,#67d7f0,#fff)' },
 			{ id: 'crimson', name: 'Crimson Ronin', unlockCubes: 50,   trail: 'rgba(255,51,85,0.78)',   core: '#ffd1dc', spark: 'rgba(255,120,90,0.95)',  swatch: 'linear-gradient(90deg,#ff3355,#fe9522)' },
@@ -721,14 +710,7 @@
 			{ id: 'prism',   name: 'Prism Master',  unlockCubes: 1000, trail: 'PRISM',                  core: '#ffffff', spark: 'PRISM',                  swatch: 'linear-gradient(90deg,#ff3355,#ffd93d,#38d6ff,#ff5cd6)' }
 		];
 
-		// Gameplay constants
-		const getSpawnDelay = () => {
-			const spawnDelayMax = 1350;
-			const spawnDelayMin = 520;
-			const spawnDelay = spawnDelayMax - state.game.cubeCount * 3.1;
-			return Math.max(spawnDelay, spawnDelayMin);
-		};
-		const doubleStrongEnableScore = 2000;
+		const getSpawnDelay = () => Math.max(1350 - state.game.cubeCount * 3.1, 520);
 		const slowmoThreshold = 8;
 		const strongThreshold = 20;
 		const spinnerThreshold = 22;
@@ -764,7 +746,7 @@
 		const allShadowPolys = [];
 
 		// ============================================================================
-		// STATE & STORAGE (OFFLINE-FIRST)
+		// STATE & STORAGE (OFFLINE-FIRST + LOCAL LEADERBOARD)
 		// ============================================================================
 		const GAME_MODE_TIMED        = 'timed';
 		const GAME_MODE_UNLIMITED    = 'unlimited';
@@ -785,27 +767,50 @@
 		const STORAGE_KEY = '__brick_ninja_profile_v1';
 
 		function loadProfile() {
-			try {
-				const raw = localStorage.getItem(STORAGE_KEY);
-				if (raw) return JSON.parse(raw);
-			} catch (e) {}
-			return {
+			const defaults = {
 				username: null,
 				email: null,
 				bestTimed: 0,
 				bestUnlimited: 0,
 				totalCubes: 0,
 				bladeId: 'ice',
-				pendingSync: false
+				pendingSync: false,
+				localLeaderboard: { timed: [], unlimited: [] }
 			};
+			try {
+				const raw = localStorage.getItem(STORAGE_KEY);
+				if (raw) {
+					const parsed = Object.assign(defaults, JSON.parse(raw));
+					if (!parsed.localLeaderboard) parsed.localLeaderboard = { timed: [], unlimited: [] };
+					if (!Array.isArray(parsed.localLeaderboard.timed)) parsed.localLeaderboard.timed = [];
+					if (!Array.isArray(parsed.localLeaderboard.unlimited)) parsed.localLeaderboard.unlimited = [];
+					if (!parsed.username) parsed.pendingSync = false;
+					return parsed;
+				}
+			} catch (e) {}
+			return defaults;
 		}
 
 		let profile = loadProfile();
 		function saveProfile() {
+			if (!profile.username) profile.pendingSync = false;
 			try {
 				localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
 			} catch (e) {}
 			updateUserBadge();
+		}
+
+		function recordOfflineRun(mode, score, cubes) {
+			if ((mode !== GAME_MODE_TIMED && mode !== GAME_MODE_UNLIMITED) || score <= 0) return;
+			const list = profile.localLeaderboard[mode];
+			list.push({
+				name: profile.username || 'Guest',
+				score: Math.floor(score),
+				cubes: Math.floor(cubes),
+				date: new Date().toLocaleDateString()
+			});
+			list.sort((a, b) => b.score - a.score);
+			profile.localLeaderboard[mode] = list.slice(0, 20);
 		}
 
 		const state = {
@@ -817,16 +822,13 @@
 				timerSec: 300,
 				shatterMs: 0,
 				curseMs: 0,
-				// Chaos & MP state
 				chaosCuts: 0,
 				chaosTargetThreshold: 50,
 				chaosReady: false,
 				prismDmg: 0,
 				eliminated: false
 			},
-			menus: {
-				active: MENU_MAIN
-			}
+			menus: { active: MENU_MAIN }
 		};
 
 		const mp = {
@@ -852,7 +854,6 @@
 			return BLADES.find(b => b.id === profile.bladeId) || BLADES[0];
 		}
 
-		// Seeded PRNG for deterministic MP spawns
 		let seededRandFn = Math.random;
 		function setPrngSeed(seed) {
 			let a = seed >>> 0;
@@ -884,7 +885,6 @@
 			return `${m}:${String(r).padStart(2, '0')}`;
 		};
 
-		const PI = Math.PI;
 		const TAU = Math.PI * 2;
 		const clamp = (num, min, max) => Math.min(Math.max(num, min), max);
 		const lerp = (a, b, mix) => (b - a) * mix + a;
@@ -898,13 +898,8 @@
 
 		const shadeColor = (color, lightness) => {
 			let other, mix;
-			if (lightness < 0.5) {
-				other = 0;
-				mix = 1 - (lightness * 2);
-			} else {
-				other = 255;
-				mix = lightness * 2 - 1;
-			}
+			if (lightness < 0.5) { other = 0; mix = 1 - (lightness * 2); }
+			else { other = 255; mix = lightness * 2 - 1; }
 			return '#' +
 				(lerp(color.r, other, mix) | 0).toString(16).padStart(2, '0') +
 				(lerp(color.g, other, mix) | 0).toString(16).padStart(2, '0') +
@@ -924,7 +919,7 @@
 		}
 
 		let toastTimeout = null;
-		function showToast(msg, ms = 1900) {
+		function showToast(msg, ms = 2000) {
 			const el = $('#toast');
 			el.textContent = msg;
 			el.classList.add('show');
@@ -936,14 +931,15 @@
 		// API CLIENT & AUTO-SYNC
 		// ============================================================================
 		async function apiCall(payload) {
-			if (!API_URL || API_URL === 'https://script.google.com/macros/s/AKfycbyJYhfN1FWIN7jE_-Hw2s1wIolFYcuc9-5SUWEZLcGZhscd4GbAGnPymTbqGfJHUyHs4A/exec') {
-				return { ok: false, error: 'Set API_URL in index.html to your Apps Script URL.' };
+			const url = (API_URL || '').trim();
+			if (!url || !url.startsWith('https://')) {
+				return { ok: false, error: 'Set a valid https:// Apps Script /exec URL in API_URL.' };
 			}
 			if (!navigator.onLine) {
 				return { ok: false, error: 'You are currently offline.' };
 			}
 			try {
-				const res = await fetch(API_URL, {
+				const res = await fetch(url, {
 					method: 'POST',
 					redirect: 'follow',
 					headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -961,7 +957,14 @@
 		}
 
 		async function syncProfileIfOnline(showFeedback = false) {
-			if (!profile.username || !navigator.onLine) return;
+			if (!profile.username) {
+				if (showFeedback) showToast('Sign up or log in first to sync to Global!');
+				return false;
+			}
+			if (!navigator.onLine) {
+				if (showFeedback) showToast('Offline — scores will sync once online.');
+				return false;
+			}
 			const res = await apiCall({
 				action: 'sync_scores',
 				username: profile.username,
@@ -975,13 +978,17 @@
 				profile.totalCubes = Math.max(profile.totalCubes, res.totalCubes || 0);
 				profile.pendingSync = false;
 				saveProfile();
-				if (showFeedback) showToast('Scores synced to Leaderboard!');
+				if (showFeedback) showToast('Scores synced to Global Leaderboard!');
+				return true;
+			} else {
+				if (showFeedback) showToast(res.error || 'Sync failed.');
+				return false;
 			}
 		}
 
 		window.addEventListener('online', () => {
 			updateUserBadge();
-			if (profile.pendingSync) syncProfileIfOnline(true);
+			if (profile.username && profile.pendingSync) syncProfileIfOnline(true);
 		});
 		window.addEventListener('offline', updateUserBadge);
 
@@ -989,7 +996,7 @@
 			const badge = $('#userBadge');
 			const online = navigator.onLine;
 			const name = profile.username ? profile.username : 'Guest';
-			const syncNote = profile.pendingSync ? ' (Sync queued)' : '';
+			const syncNote = (profile.username && profile.pendingSync) ? ' (Sync queued)' : '';
 			badge.textContent = `${name} • ${online ? 'Online' : 'Offline'}${syncNote}`;
 			badge.className = 'online-badge ' + (online ? 'is-online' : 'is-offline');
 		}
@@ -1057,24 +1064,17 @@
 		const add = a => b => a + b;
 		const scaleVector = scale => v => { v.x *= scale; v.y *= scale; v.z *= scale; };
 
-		function cloneVertices(vertices) {
-			return vertices.map(v => ({ x: v.x, y: v.y, z: v.z }));
-		}
+		function cloneVertices(vertices) { return vertices.map(v => ({ x: v.x, y: v.y, z: v.z })); }
 		function copyVerticesTo(arr1, arr2) {
 			for (let i = 0; i < arr1.length; i++) {
-				arr2[i].x = arr1[i].x;
-				arr2[i].y = arr1[i].y;
-				arr2[i].z = arr1[i].z;
+				arr2[i].x = arr1[i].x; arr2[i].y = arr1[i].y; arr2[i].z = arr1[i].z;
 			}
 		}
 		function computePolyMiddle(poly) {
-			const v = poly.vertices;
-			const len = v.length;
+			const v = poly.vertices, len = v.length;
 			let sx = 0, sy = 0, sz = 0;
 			for (let i = 0; i < len; i++) { sx += v[i].x; sy += v[i].y; sz += v[i].z; }
-			poly.middle.x = sx / len;
-			poly.middle.y = sy / len;
-			poly.middle.z = sz / len;
+			poly.middle.x = sx / len; poly.middle.y = sy / len; poly.middle.z = sz / len;
 		}
 		function computePolyDepth(poly) {
 			computePolyMiddle(poly);
@@ -1084,13 +1084,9 @@
 			const v1 = poly.vertices[0], v2 = poly.vertices[1], v3 = poly.vertices[2];
 			const ax = v1.x - v2.x, ay = v1.y - v2.y, az = v1.z - v2.z;
 			const bx = v1.x - v3.x, by = v1.y - v3.y, bz = v1.z - v3.z;
-			const nx = ay * bz - az * by;
-			const ny = az * bx - ax * bz;
-			const nz = ax * by - ay * bx;
+			const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
 			const mag = Math.hypot(nx, ny, nz) || 1;
-			poly[normalName].x = nx / mag;
-			poly[normalName].y = ny / mag;
-			poly[normalName].z = nz / mag;
+			poly[normalName].x = nx / mag; poly[normalName].y = ny / mag; poly[normalName].z = nz / mag;
 		}
 		function transformVertices(vertices, target, tX, tY, tZ, rX, rY, rZ, sX, sY, sZ) {
 			const sinX = Math.sin(rX), cosX = Math.cos(rX);
@@ -1106,20 +1102,16 @@
 				const z2 = x1 * sinY + z1 * cosY;
 				const x3 = x2 * cosZ - y2 * sinZ;
 				const y3 = x2 * sinZ + y2 * cosZ;
-				tv.x = x3 * sX + tX;
-				tv.y = y3 * sY + tY;
-				tv.z = z2 * sZ + tZ;
+				tv.x = x3 * sX + tX; tv.y = y3 * sY + tY; tv.z = z2 * sZ + tZ;
 			}
 		}
 		const projectVertex = v => {
 			const depth = (cameraDistance * sceneScale) / (cameraDistance - v.z);
-			v.x *= depth;
-			v.y *= depth;
+			v.x *= depth; v.y *= depth;
 		};
 		const projectVertexTo = (v, target) => {
 			const depth = (cameraDistance * sceneScale) / (cameraDistance - v.z);
-			target.x = v.x * depth;
-			target.y = v.y * depth;
+			target.x = v.x * depth; target.y = v.y * depth;
 		};
 
 		// ============================================================================
@@ -1184,10 +1176,7 @@
 		function optimizeModel(model, threshold = 0.0001) {
 			const { vertices, polys } = model;
 			const sameV = (a, b) => Math.abs(a.x - b.x) < threshold && Math.abs(a.y - b.y) < threshold && Math.abs(a.z - b.z) < threshold;
-			const sameP = (p1, p2) => {
-				const a = p1.vIndexes, b = p2.vIndexes;
-				return a.every(idx => b.includes(idx));
-			};
+			const sameP = (p1, p2) => p1.vIndexes.every(idx => p2.vIndexes.includes(idx));
 			vertices.forEach((v, i) => { v.originalIndexes = [i]; });
 			for (let i = vertices.length - 1; i >= 0; i--) {
 				for (let ii = i - 1; ii >= 0; ii--) {
@@ -1221,11 +1210,8 @@
 			return model;
 		}
 
-		// Pre-build shared Menger sponge model once for fast spawning
 		const SHARED_TARGET_MODEL = optimizeModel(makeRecursiveCubeModel({
-			recursionLevel: 1,
-			splitFn: mengerSpongeSplit,
-			scale: targetRadius
+			recursionLevel: 1, splitFn: mengerSpongeSplit, scale: targetRadius
 		}));
 		const SHARED_FRAG_MODEL = makeCubeModel({ scale: fragRadius });
 
@@ -1237,9 +1223,7 @@
 				const darkColorHex = shadeColor(color, 0.4);
 				const polys = model.polys.map(p => ({
 					vertices: p.vIndexes.map(vi => vertices[vi]),
-					color,
-					wireframe,
-					isPrism: false,
+					color, wireframe, isPrism: false,
 					strokeWidth: wireframe ? 2 : 0,
 					strokeColor: colorHex,
 					strokeColorDark: darkColorHex,
@@ -1254,11 +1238,8 @@
 					normalWorld: { x: 0, y: 0, z: 0 }
 				}));
 				this.projected = { x: 0, y: 0 };
-				this.model = model;
-				this.vertices = vertices;
-				this.polys = polys;
-				this.shadowVertices = shadowVertices;
-				this.shadowPolys = shadowPolys;
+				this.model = model; this.vertices = vertices; this.polys = polys;
+				this.shadowVertices = shadowVertices; this.shadowPolys = shadowPolys;
 				this.reset();
 			}
 			reset() {
@@ -1295,18 +1276,13 @@
 			const curseSpawner   = makeSpawner({ chance: 0.24, cooldownPerSpawn: 13000, maxSpawns: 1 });
 			const timeSpawner    = makeSpawner({ chance: 0.32, cooldownPerSpawn: 14000, maxSpawns: 1 });
 			const spinnerSpawner = makeSpawner({ chance: 0.12, cooldownPerSpawn: 10000, maxSpawns: 1 });
-
 			const axisOptions = [['x', 'y'], ['y', 'z'], ['z', 'x']];
 
 			function getTargetOfStyle(color, wireframe) {
 				const pool = wireframe ? targetWireframePool : targetPool;
 				let target = pool.get(color).pop();
 				if (!target) {
-					target = new Entity({
-						model: SHARED_TARGET_MODEL,
-						color,
-						wireframe
-					});
+					target = new Entity({ model: SHARED_TARGET_MODEL, color, wireframe });
 					target.color = color;
 					target.wireframe = wireframe;
 				}
@@ -1315,23 +1291,13 @@
 
 			return function spawnConfiguredTarget(override = null) {
 				let color = pickOne([BLUE, GREEN, ORANGE]);
-				let wireframe = false;
-				let health = 1;
-				let maxHealth = 3;
-				let kind = 'normal';
-				let ownerColorName = null;
-				let scale = 1;
+				let wireframe = false, health = 1, maxHealth = 3, kind = 'normal', ownerColorName = null, scale = 1;
 
 				if (override) {
-					kind = override.kind;
-					color = override.color;
-					wireframe = !!override.wireframe;
-					health = override.health || 1;
-					maxHealth = health;
-					ownerColorName = override.ownerColorName || null;
-					scale = override.scale || 1;
+					kind = override.kind; color = override.color; wireframe = !!override.wireframe;
+					health = override.health || 1; maxHealth = health;
+					ownerColorName = override.ownerColorName || null; scale = override.scale || 1;
 				} else {
-					// Multiplayer color selection
 					if (state.game.mode === GAME_MODE_MP_UNLIMITED && mp.room) {
 						const activeColors = Object.values(mp.room.players)
 							.filter(p => p.alive)
@@ -1345,59 +1311,31 @@
 
 					const inPlay = isInGame();
 					if (inPlay && isTimedMode() && timeSpawner.shouldSpawn()) {
-						kind = 'time_fortified';
-						color = GOLD;
-						health = 3;
-						maxHealth = 3;
+						kind = 'time_fortified'; color = GOLD; health = 3; maxHealth = 3;
 					} else if (inPlay && state.game.cubeCount >= slowmoThreshold && slowmoSpawner.shouldSpawn()) {
-						kind = 'slowmo';
-						color = BLUE;
-						wireframe = true;
+						kind = 'slowmo'; color = BLUE; wireframe = true;
 					} else if (inPlay && state.game.cubeCount >= 6 && shatterSpawner.shouldSpawn()) {
-						kind = 'power_shatter';
-						color = SHATTER_C;
-						wireframe = false;
-						health = 1;
+						kind = 'power_shatter'; color = SHATTER_C; health = 1;
 					} else if (inPlay && state.game.cubeCount >= 8 && curseSpawner.shouldSpawn()) {
-						kind = 'power_curse';
-						color = CURSE_C;
-						wireframe = false;
-						health = 1;
+						kind = 'power_curse'; color = CURSE_C; health = 1;
 					} else if (inPlay && !isMpMode() && state.game.cubeCount >= strongThreshold && strongSpawner.shouldSpawn()) {
-						kind = 'strong';
-						color = PINK;
-						health = 3;
-						maxHealth = 3;
+						kind = 'strong'; color = PINK; health = 3; maxHealth = 3;
 					}
 				}
 
 				const target = getTargetOfStyle(color, wireframe);
-				target.hit = false;
-				target.kind = kind;
-				target.ownerColorName = ownerColorName;
-				target.maxHealth = maxHealth;
-				target.health = health;
+				target.hit = false; target.kind = kind; target.ownerColorName = ownerColorName;
+				target.maxHealth = maxHealth; target.health = health;
 				target.scaleX = target.scaleY = target.scaleZ = scale;
 
-				// Visual outlines for special blocks
 				for (let p of target.polys) {
 					p.isPrism = (kind === 'prism_boss');
-					if (kind === 'power_shatter') {
-						p.strokeWidth = 3;
-						p.strokeColor = '#ffffff';
-					} else if (kind === 'power_curse') {
-						p.strokeWidth = 3;
-						p.strokeColor = '#ff3355';
-					} else if (kind === 'time_fortified') {
-						p.strokeWidth = 3;
-						p.strokeColor = '#fff2a8';
-					} else if (kind === 'super_chaos') {
-						p.strokeWidth = 4;
-						p.strokeColor = '#ffffff';
-					} else if (kind === 'prism_boss') {
-						p.strokeWidth = 3;
-						p.strokeColor = '#ffffff';
-					} else if (!wireframe) {
+					if (kind === 'power_shatter')       { p.strokeWidth = 3; p.strokeColor = '#ffffff'; }
+					else if (kind === 'power_curse')    { p.strokeWidth = 3; p.strokeColor = '#ff3355'; }
+					else if (kind === 'time_fortified') { p.strokeWidth = 3; p.strokeColor = '#fff2a8'; }
+					else if (kind === 'super_chaos')    { p.strokeWidth = 4; p.strokeColor = '#ffffff'; }
+					else if (kind === 'prism_boss')     { p.strokeWidth = 3; p.strokeColor = '#ffffff'; }
+					else if (!wireframe) {
 						p.strokeWidth = Math.max(0, health - 1);
 						p.strokeColor = 'rgb(170,221,255)';
 					}
@@ -1405,18 +1343,13 @@
 
 				const spinner = state.game.cubeCount >= spinnerThreshold && isInGame() && spinnerSpawner.shouldSpawn();
 				const spinSpeeds = [seededRandFn() * 0.1 - 0.05, seededRandFn() * 0.1 - 0.05];
-				if (spinner) {
-					spinSpeeds[0] = -0.25;
-					spinSpeeds[1] = 0;
-					target.rotateZ = random(0, TAU);
-				}
+				if (spinner) { spinSpeeds[0] = -0.25; spinSpeeds[1] = 0; target.rotateZ = random(0, TAU); }
 				const axes = pickOne(axisOptions);
 				spinSpeeds.forEach((spd, i) => {
 					if (axes[i] === 'x') target.rotateXD = spd;
 					else if (axes[i] === 'y') target.rotateYD = spd;
 					else target.rotateZD = spd;
 				});
-
 				return target;
 			};
 		})();
@@ -1424,20 +1357,14 @@
 		function updateTargetStroke(target) {
 			if (target.wireframe || target.kind === 'prism_boss' || target.kind === 'power_shatter' || target.kind === 'power_curse') return;
 			const sw = target.kind === 'super_chaos' ? 4 : Math.max(0, target.health - 1);
-			for (let p of target.polys) {
-				p.strokeWidth = sw;
-			}
+			for (let p of target.polys) p.strokeWidth = sw;
 		}
 
 		const returnTarget = target => {
 			target.reset();
-			const pool = target.wireframe ? targetWireframePool : targetPool;
-			pool.get(target.color).push(target);
+			(target.wireframe ? targetWireframePool : targetPool).get(target.color).push(target);
 		};
-
-		function resetAllTargets() {
-			while (targets.length) returnTarget(targets.pop());
-		}
+		function resetAllTargets() { while (targets.length) returnTarget(targets.pop()); }
 
 		// ============================================================================
 		// FRAGMENTS & SPARKS
@@ -1450,7 +1377,6 @@
 			const basePositions = mengerSpongeSplit({ x: 0, y: 0, z: 0 }, fragRadius * 2);
 			const positions = cloneVertices(basePositions);
 			const prevPositions = cloneVertices(basePositions);
-			const velocities = cloneVertices(basePositions);
 			const baseNormals = basePositions.map(normalize);
 			const posNormals = cloneVertices(baseNormals);
 
@@ -1459,8 +1385,7 @@
 				let frag = pool.get(target.color).pop();
 				if (!frag) {
 					frag = new Entity({ model: SHARED_FRAG_MODEL, color: target.color, wireframe: target.wireframe });
-					frag.color = target.color;
-					frag.wireframe = target.wireframe;
+					frag.color = target.color; frag.wireframe = target.wireframe;
 				}
 				return frag;
 			}
@@ -1481,9 +1406,7 @@
 					frag.xD = vx + n.x * burstSpeed + Math.random() * randSpeed;
 					frag.yD = vy + n.y * burstSpeed + Math.random() * randSpeed;
 					frag.zD = vz + n.z * burstSpeed + Math.random() * randSpeed;
-					frag.rotateXD = frag.xD * 0.015;
-					frag.rotateYD = frag.yD * 0.015;
-					frag.rotateZD = frag.zD * 0.015;
+					frag.rotateXD = frag.xD * 0.015; frag.rotateYD = frag.yD * 0.015; frag.rotateZD = frag.zD * 0.015;
 					frags.push(frag);
 				}
 			};
@@ -1491,18 +1414,15 @@
 
 		const returnFrag = frag => {
 			frag.reset();
-			const pool = frag.wireframe ? fragWireframePool : fragPool;
-			pool.get(frag.color).push(frag);
+			(frag.wireframe ? fragWireframePool : fragPool).get(frag.color).push(frag);
 		};
 
-		const sparks = [];
-		const sparkPool = [];
+		const sparks = [], sparkPool = [];
 		function addSpark(x, y, xD, yD) {
 			const s = sparkPool.pop() || {};
 			s.x = x + xD * 0.5; s.y = y + yD * 0.5;
 			s.xD = xD; s.yD = yD;
-			s.life = Math.random() * 100 + 200;
-			s.maxLife = s.life;
+			s.life = Math.random() * 100 + 200; s.maxLife = s.life;
 			sparks.push(s);
 		}
 		function sparkBurst(x, y, count, maxSpeed) {
@@ -1532,6 +1452,10 @@
 		const chaosTargetsNode = $('#chaosTargets');
 		const prismBannerNode = $('#prismBanner');
 
+		function escapeHtml(s) {
+			return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+		}
+
 		function renderScoreHud() {
 			if (isCasualGame()) {
 				scoreNode.style.display = 'none';
@@ -1557,15 +1481,12 @@
 			if (state.game.shatterMs > 0) {
 				buffShatterNode.classList.add('active');
 				buffShatterNode.textContent = `SHATTER BLADE ${(state.game.shatterMs / 1000).toFixed(1)}s`;
-			} else {
-				buffShatterNode.classList.remove('active');
-			}
+			} else buffShatterNode.classList.remove('active');
+
 			if (state.game.curseMs > 0) {
 				buffCurseNode.classList.add('active');
 				buffCurseNode.textContent = `IRON CURSE ${(state.game.curseMs / 1000).toFixed(1)}s`;
-			} else {
-				buffCurseNode.classList.remove('active');
-			}
+			} else buffCurseNode.classList.remove('active');
 		}
 
 		function renderChaosHud() {
@@ -1607,7 +1528,7 @@
 			mp.outgoingQueue.push({ type: 'super_fruit', targetColor, power });
 			state.game.chaosCuts = 0;
 			state.game.chaosReady = false;
-			state.game.chaosTargetThreshold = 100; // After first 50-cut trigger, scales to 100 cuts
+			state.game.chaosTargetThreshold = 100;
 			showToast(`SENT SUPER CUBE TO ${targetName}!`);
 			renderChaosHud();
 		}
@@ -1630,10 +1551,6 @@
 					<span>${stat}</span>
 				</div>`;
 			}).join('');
-		}
-
-		function escapeHtml(s) {
-			return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 		}
 
 		handlePointerDown($('.pause-btn'), () => {
@@ -1679,7 +1596,6 @@
 			renderMenus();
 		}
 
-		// Blade Cosmetics Menu
 		function renderBladesMenu() {
 			$('#bladeCubesLbl').textContent = `Total Cubes Smashed: ${formatNumber(profile.totalCubes)}`;
 			const grid = $('#bladeGrid');
@@ -1694,10 +1610,7 @@
 					<div style="font-size:10px;opacity:0.75;">${unlocked ? (profile.bladeId === blade.id ? 'EQUIPPED' : 'TAP TO EQUIP') : `Unlock: ${blade.unlockCubes} cubes`}</div>
 				`;
 				card.addEventListener('click', () => {
-					if (!unlocked) {
-						showToast(`Smash ${blade.unlockCubes - profile.totalCubes} more cubes to unlock!`);
-						return;
-					}
+					if (!unlocked) { showToast(`Smash ${blade.unlockCubes - profile.totalCubes} more cubes to unlock!`); return; }
 					profile.bladeId = blade.id;
 					saveProfile();
 					renderBladesMenu();
@@ -1726,27 +1639,39 @@
 		}
 
 		handleClick($('#tabSignupBtn'), () => { authMode = 'signup'; $('#authMsg').textContent = ''; renderAuthMenu(); });
-		handleClick($('#tabLoginBtn'), () => { authMode = 'login'; $('#authMsg').textContent = ''; renderAuthMenu(); });
+		handleClick($('#tabLoginBtn'),  () => { authMode = 'login';  $('#authMsg').textContent = ''; renderAuthMenu(); });
 
 		handleClick($('#authSubmitBtn'), async () => {
+			const btn = $('#authSubmitBtn');
 			const msgEl = $('#authMsg');
 			msgEl.className = 'msg-error';
-			msgEl.textContent = 'Connecting...';
+			msgEl.textContent = 'Connecting to Google Sheet...';
+			btn.disabled = true;
+
 			const username = $('#authUser').value.trim();
 			const email = $('#authEmail').value.trim();
 			const password = $('#authPass').value;
 
 			const res = await apiCall(
 				authMode === 'signup'
-					? { action: 'signup', username, email, password }
+					? {
+						action: 'signup',
+						username, email, password,
+						bestTimed: profile.bestTimed,
+						bestUnlimited: profile.bestUnlimited,
+						totalCubes: profile.totalCubes
+					}
 					: { action: 'login', username, password }
 			);
+
+			btn.disabled = false;
 
 			if (!res.ok) {
 				msgEl.textContent = res.error || 'Failed.';
 				return;
 			}
 
+			msgEl.textContent = '';
 			profile.username = res.username;
 			profile.email = res.email;
 			if (res.bestTimed) profile.bestTimed = Math.max(profile.bestTimed, res.bestTimed);
@@ -1757,7 +1682,7 @@
 			syncProfileIfOnline(false);
 
 			showToast(authMode === 'signup'
-				? (res.emailSent ? 'Account created! Copy emailed.' : 'Account created!')
+				? (res.emailSent ? 'Account created & copy emailed!' : 'Account created & synced!')
 				: `Welcome back, ${res.username}!`
 			);
 			renderAuthMenu();
@@ -1767,28 +1692,60 @@
 		handleClick($('#logoutBtn'), () => {
 			profile.username = null;
 			profile.email = null;
+			profile.pendingSync = false;
 			saveProfile();
 			renderAuthMenu();
-			showToast('Logged out (local progress kept).');
+			showToast('Logged out (offline scores kept).');
 		});
 
-		// Leaderboard Menu
+		// ============================================================================
+		// LEADERBOARD (OFFLINE + GLOBAL + SYNC)
+		// ============================================================================
+		let activeLbScope = 'offline';
 		let activeLbMode = 'timed';
-		async function loadLeaderboard(mode) {
-			activeLbMode = mode;
-			$('#lbTimedBtn').classList.toggle('primary', mode === 'timed');
-			$('#lbUnlimitedBtn').classList.toggle('primary', mode === 'unlimited');
-			$('#lbList').innerHTML = '';
-			$('#lbStatus').textContent = 'Loading global rankings...';
 
-			const res = await apiCall({ action: 'get_leaderboard', mode });
-			if (!res.ok) {
-				$('#lbStatus').textContent = res.error || 'Offline — connect to view global scores.';
+		async function renderLeaderboard() {
+			$('#lbScopeOfflineBtn').classList.toggle('primary', activeLbScope === 'offline');
+			$('#lbScopeGlobalBtn').classList.toggle('primary', activeLbScope === 'global');
+			$('#lbTimedBtn').classList.toggle('primary', activeLbMode === 'timed');
+			$('#lbUnlimitedBtn').classList.toggle('primary', activeLbMode === 'unlimited');
+
+			const syncBtn = $('#lbSyncBtn');
+			if (!profile.username) {
+				syncBtn.textContent = 'SIGN IN TO SYNC SCORES TO GLOBAL';
+			} else if (!navigator.onLine) {
+				syncBtn.textContent = 'OFFLINE (SYNC AVAILABLE WHEN ONLINE)';
+			} else {
+				syncBtn.textContent = profile.pendingSync ? 'SYNC UNSAVED SCORES TO GLOBAL' : 'SYNC SCORES TO GLOBAL';
+			}
+
+			if (activeLbScope === 'offline') {
+				const rows = profile.localLeaderboard[activeLbMode] || [];
+				const best = activeLbMode === 'timed' ? profile.bestTimed : profile.bestUnlimited;
+				$('#lbStatus').textContent = `Local Device Top ${rows.length} • Best: ${formatNumber(best)}`;
+				if (!rows.length) {
+					$('#lbList').innerHTML = '<div class="list-row"><span>Play a solo game to record offline scores!</span></div>';
+					return;
+				}
+				$('#lbList').innerHTML = rows.map((r, i) => `
+					<div class="list-row">
+						<span>#${i + 1} ${escapeHtml(r.name)} <span style="opacity:0.55;font-size:10px;">(${escapeHtml(r.date || '')})</span></span>
+						<span style="color:#ffd93d;">${formatNumber(r.score)}</span>
+					</div>
+				`).join('');
 				return;
 			}
-			$('#lbStatus').textContent = `Top ${res.leaderboard.length} Ninjas (${mode.toUpperCase()})`;
+
+			$('#lbList').innerHTML = '';
+			$('#lbStatus').textContent = 'Loading global rankings...';
+			const res = await apiCall({ action: 'get_leaderboard', mode: activeLbMode });
+			if (!res.ok) {
+				$('#lbStatus').textContent = res.error || 'Offline — switch to OFFLINE tab to view local scores.';
+				return;
+			}
+			$('#lbStatus').textContent = `Global Top ${res.leaderboard.length} (${activeLbMode.toUpperCase()})`;
 			if (!res.leaderboard.length) {
-				$('#lbList').innerHTML = '<div class="list-row"><span>No scores yet — be the first!</span></div>';
+				$('#lbList').innerHTML = '<div class="list-row"><span>No global scores yet — sync yours!</span></div>';
 				return;
 			}
 			$('#lbList').innerHTML = res.leaderboard.map((r, i) => `
@@ -1798,11 +1755,29 @@
 				</div>
 			`).join('');
 		}
-		handleClick($('#lbTimedBtn'), () => loadLeaderboard('timed'));
-		handleClick($('#lbUnlimitedBtn'), () => loadLeaderboard('unlimited'));
+
+		handleClick($('#lbScopeOfflineBtn'), () => { activeLbScope = 'offline'; renderLeaderboard(); });
+		handleClick($('#lbScopeGlobalBtn'),  () => { activeLbScope = 'global';  renderLeaderboard(); });
+		handleClick($('#lbTimedBtn'),        () => { activeLbMode = 'timed';     renderLeaderboard(); });
+		handleClick($('#lbUnlimitedBtn'),    () => { activeLbMode = 'unlimited'; renderLeaderboard(); });
+
+		handleClick($('#lbSyncBtn'), async () => {
+			if (!profile.username) {
+				setActiveMenu(MENU_AUTH);
+				showToast('Sign up or log in to upload offline scores!');
+				return;
+			}
+			const btn = $('#lbSyncBtn');
+			btn.disabled = true;
+			btn.textContent = 'SYNCING...';
+			const ok = await syncProfileIfOnline(true);
+			btn.disabled = false;
+			if (ok) activeLbScope = 'global';
+			renderLeaderboard();
+		});
 
 		// ============================================================================
-		// MULTIPLAYER CLIENT (LOW-LAG POLLING + OPTIMISTIC LOCAL ENGINE)
+		// MULTIPLAYER CLIENT
 		// ============================================================================
 		function getPlayerName() {
 			if (profile.username) return profile.username;
@@ -1811,6 +1786,7 @@
 		}
 
 		function renderMpLobby() {
+			$('#mpIdentityLbl').textContent = `Playing as: ${getPlayerName()}`;
 			if (!mp.room) {
 				$('#mpSetupBox').style.display = 'flex';
 				$('#mpRoomBox').style.display = 'none';
@@ -1878,9 +1854,7 @@
 			if (mp.room.status === 'waiting') {
 				renderMpLobby();
 			} else if (mp.room.status === 'playing') {
-				if (prevStatus === 'waiting') {
-					launchMpMatch();
-				}
+				if (prevStatus === 'waiting') launchMpMatch();
 				processRoomEvents(mp.room.events || []);
 				prismBannerNode.classList.toggle('active', !!mp.room.prismActive);
 				if (me && !me.alive && !state.game.eliminated) {
@@ -1953,11 +1927,7 @@
 
 		handleClick($('#mpCreateBtn'), async () => {
 			$('#mpMsg').textContent = 'Creating room...';
-			const res = await apiCall({
-				action: 'mp_create',
-				username: getPlayerName(),
-				mode: $('#mpModeSelect').value
-			});
+			const res = await apiCall({ action: 'mp_create', username: getPlayerName(), mode: $('#mpModeSelect').value });
 			if (!res.ok) { $('#mpMsg').textContent = res.error; return; }
 			$('#mpMsg').textContent = '';
 			mp.room = res.room;
@@ -2001,40 +1971,30 @@
 		handleClick($('.open-play-btn'),   () => setActiveMenu(MENU_PLAY));
 		handleClick($('.open-blades-btn'), () => setActiveMenu(MENU_BLADES));
 		handleClick($('.open-auth-btn'),   () => setActiveMenu(MENU_AUTH));
-		handleClick($('.open-lb-btn'),     () => { setActiveMenu(MENU_LB); loadLeaderboard(activeLbMode); });
+		handleClick($('.open-lb-btn'),     () => {
+			activeLbScope = navigator.onLine ? 'global' : 'offline';
+			setActiveMenu(MENU_LB);
+			renderLeaderboard();
+		});
 		handleClick($('.open-mp-btn'),     () => { renderMpLobby(); setActiveMenu(MENU_MP); });
 
 		document.querySelectorAll('.back-main-btn').forEach(b => handleClick(b, () => setActiveMenu(MENU_MAIN)));
 
 		handleClick($('.play-timed-btn'), () => {
-			resetPrng();
-			state.game.mode = GAME_MODE_TIMED;
-			setActiveMenu(null);
-			resetGame();
+			resetPrng(); state.game.mode = GAME_MODE_TIMED; setActiveMenu(null); resetGame();
 		});
 		handleClick($('.play-unlimited-btn'), () => {
-			resetPrng();
-			state.game.mode = GAME_MODE_UNLIMITED;
-			setActiveMenu(null);
-			resetGame();
+			resetPrng(); state.game.mode = GAME_MODE_UNLIMITED; setActiveMenu(null); resetGame();
 		});
 		handleClick($('.play-casual-btn'), () => {
-			resetPrng();
-			state.game.mode = GAME_MODE_CASUAL;
-			setActiveMenu(null);
-			resetGame();
+			resetPrng(); state.game.mode = GAME_MODE_CASUAL; setActiveMenu(null); resetGame();
 		});
 
 		handleClick($('.resume-btn'), () => resumeGame());
 		handleClick($('.menu-btn--pause'), () => { resetAllTargets(); setActiveMenu(MENU_MAIN); });
 		handleClick($('.play-again-btn'), () => {
-			if (isMpMode()) {
-				renderMpLobby();
-				setActiveMenu(MENU_MP);
-			} else {
-				setActiveMenu(null);
-				resetGame();
-			}
+			if (isMpMode()) { renderMpLobby(); setActiveMenu(MENU_MP); }
+			else { setActiveMenu(null); resetGame(); }
 		});
 		handleClick($('.menu-btn--score'), () => setActiveMenu(MENU_MAIN));
 
@@ -2054,9 +2014,7 @@
 				profile.totalCubes += inc;
 				if (state.game.mode === GAME_MODE_MP_CHAOS) {
 					state.game.chaosCuts += inc;
-					if (state.game.chaosCuts >= state.game.chaosTargetThreshold) {
-						state.game.chaosReady = true;
-					}
+					if (state.game.chaosCuts >= state.game.chaosTargetThreshold) state.game.chaosReady = true;
 					renderChaosHud();
 				}
 				renderScoreHud();
@@ -2065,25 +2023,14 @@
 
 		function resetGame() {
 			resetAllTargets();
-			state.game.time = 0;
-			state.game.score = 0;
-			state.game.cubeCount = 0;
-			state.game.timerSec = 300;
-			state.game.shatterMs = 0;
-			state.game.curseMs = 0;
-			state.game.chaosCuts = 0;
-			state.game.chaosTargetThreshold = 50;
-			state.game.chaosReady = false;
-			state.game.prismDmg = 0;
-			state.game.eliminated = false;
-			slowmoRemaining = 0;
-			spawnExtra = 0;
+			state.game.time = 0; state.game.score = 0; state.game.cubeCount = 0;
+			state.game.timerSec = 300; state.game.shatterMs = 0; state.game.curseMs = 0;
+			state.game.chaosCuts = 0; state.game.chaosTargetThreshold = 50; state.game.chaosReady = false;
+			state.game.prismDmg = 0; state.game.eliminated = false;
+			slowmoRemaining = 0; spawnExtra = 0;
 			resetAllCooldowns();
 			spawnTime = getSpawnDelay();
-			renderScoreHud();
-			renderBuffHud();
-			renderChaosHud();
-			renderMpRosterHud();
+			renderScoreHud(); renderBuffHud(); renderChaosHud(); renderMpRosterHud();
 		}
 
 		function pauseGame() { isInGame() && setActiveMenu(MENU_PAUSE); }
@@ -2092,16 +2039,17 @@
 		function endSoloGame(title = 'GAME OVER') {
 			handleCanvasPointerUp();
 			let isNewBest = false;
-			if (state.game.mode === GAME_MODE_TIMED && state.game.score > profile.bestTimed) {
-				profile.bestTimed = state.game.score;
-				isNewBest = true;
-			} else if (state.game.mode === GAME_MODE_UNLIMITED && state.game.score > profile.bestUnlimited) {
-				profile.bestUnlimited = state.game.score;
-				isNewBest = true;
+			if (state.game.mode === GAME_MODE_TIMED) {
+				recordOfflineRun(GAME_MODE_TIMED, state.game.score, state.game.cubeCount);
+				if (state.game.score > profile.bestTimed) { profile.bestTimed = state.game.score; isNewBest = true; }
+			} else if (state.game.mode === GAME_MODE_UNLIMITED) {
+				recordOfflineRun(GAME_MODE_UNLIMITED, state.game.score, state.game.cubeCount);
+				if (state.game.score > profile.bestUnlimited) { profile.bestUnlimited = state.game.score; isNewBest = true; }
 			}
-			profile.pendingSync = true;
+
+			if (profile.username) profile.pendingSync = true;
 			saveProfile();
-			syncProfileIfOnline(false);
+			if (profile.username && navigator.onLine) syncProfileIfOnline(false);
 
 			const best = state.game.mode === GAME_MODE_TIMED ? profile.bestTimed : profile.bestUnlimited;
 			$('#resultTitle').textContent = title;
@@ -2112,9 +2060,7 @@
 		}
 
 		window.addEventListener('keydown', e => {
-			if (e.key === 'p' && !isMpMode()) {
-				isPaused() ? resumeGame() : pauseGame();
-			}
+			if (e.key === 'p' && !isMpMode()) isPaused() ? resumeGame() : pauseGame();
 		});
 
 		// ============================================================================
@@ -2133,7 +2079,6 @@
 		function tick(width, height, simTime, simSpeed, lag, rawFrameTime) {
 			state.game.time += simTime;
 
-			// Active power-up & game timers use real frameTime (not slowed by slow-mo)
 			if (isInGame() && !state.game.eliminated) {
 				if (state.game.shatterMs > 0) {
 					state.game.shatterMs = Math.max(0, state.game.shatterMs - rawFrameTime);
@@ -2155,9 +2100,7 @@
 							endSoloGame('TIME UP!');
 							return;
 						}
-					} else {
-						renderScoreHud();
-					}
+					} else renderScoreHud();
 				}
 			}
 
@@ -2171,12 +2114,10 @@
 
 			gameSpeed = clamp(gameSpeed + (targetSpeed - gameSpeed) / 22 * lag, 0, 1);
 
-			const centerX = width / 2;
-			const centerY = height / 2;
+			const centerX = width / 2, centerY = height / 2;
 			const simAirDrag = 1 - (airDrag * simSpeed);
 			const simAirDragSpark = 1 - (airDragSpark * simSpeed);
 
-			// Pointer tracking
 			const forceMultiplier = 1 / (simSpeed * 0.75 + 0.25);
 			pointerDelta.x = 0; pointerDelta.y = 0;
 			pointerDeltaScaled.x = 0; pointerDeltaScaled.y = 0;
@@ -2192,24 +2133,19 @@
 			const pointerSpeedScaled = pointerSpeed * forceMultiplier;
 
 			touchPoints.forEach(p => p.life -= simTime);
-			if (pointerIsDown) {
-				touchPoints.push({ x: pointerScene.x, y: pointerScene.y, life: touchPointLife });
-			}
+			if (pointerIsDown) touchPoints.push({ x: pointerScene.x, y: pointerScene.y, life: touchPointLife });
 			while (touchPoints[0] && touchPoints[0].life <= 0) touchPoints.shift();
 
 			const spawnRadius = Math.min(centerX * 0.78, maxSpawnX);
 
-			// Inject Multiplayer Special Spawns (Super Cubes, Kicks, Prism Boss)
 			if (isInGame() && isMpMode() && !state.game.eliminated) {
 				if (mp.pendingSuperSpawns.length > 0) {
 					const power = mp.pendingSuperSpawns.shift();
 					const c = COLOR_BY_NAME[mp.myColor] || RED;
 					const t = getTarget({ kind: 'super_chaos', color: c, health: 3 + power, ownerColorName: mp.myColor, scale: 1.32 });
 					t.x = (Math.random() * spawnRadius * 1.4 - spawnRadius * 0.7);
-					t.y = centerY + targetHitRadius * 2;
-					t.z = 0;
-					t.xD = t.x * -0.014;
-					t.yD = -21.5;
+					t.y = centerY + targetHitRadius * 2; t.z = 0;
+					t.xD = t.x * -0.014; t.yD = -21.5;
 					targets.push(t);
 				}
 				if (mp.pendingKickSpawns > 0) {
@@ -2218,29 +2154,23 @@
 					const t = getTarget({ kind: 'normal', color: c, health: 1, ownerColorName: mp.myColor });
 					const fromLeft = Math.random() < 0.5;
 					t.x = fromLeft ? -spawnRadius : spawnRadius;
-					t.y = centerY * 0.35;
-					t.z = 0;
-					t.xD = fromLeft ? 10 : -10;
-					t.yD = -14;
+					t.y = centerY * 0.35; t.z = 0;
+					t.xD = fromLeft ? 10 : -10; t.yD = -14;
 					targets.push(t);
 				}
 				if (mp.pendingPrismSpawn) {
 					mp.pendingPrismSpawn = false;
 					const t = getTarget({ kind: 'prism_boss', color: PRISM_C, health: 999, scale: 1.65 });
-					t.x = 0;
-					t.y = centerY + targetHitRadius * 2.5;
-					t.z = 0;
-					t.xD = 0;
-					t.yD = -23.5;
+					t.x = 0; t.y = centerY + targetHitRadius * 2.5; t.z = 0;
+					t.xD = 0; t.yD = -23.5;
 					targets.push(t);
 				}
 			}
 
-			// Normal target spawning
 			spawnTime -= simTime;
 			if (spawnTime <= 0 && !state.game.eliminated) {
 				if (spawnExtra > 0) { spawnExtra--; spawnTime = spawnExtraDelay; }
-				else { spawnTime = getSpawnDelay(); }
+				else spawnTime = getSpawnDelay();
 				const target = getTarget();
 				target.x = seededRandFn() * spawnRadius * 2 - spawnRadius;
 				target.y = centerY + targetHitRadius * 2;
@@ -2250,12 +2180,9 @@
 				targets.push(target);
 			}
 
-			const leftBound = -centerX + targetRadius;
-			const rightBound = centerX - targetRadius;
-			const ceiling = -centerY - 120;
-			const boundDamping = 0.4;
+			const leftBound = -centerX + targetRadius, rightBound = centerX - targetRadius;
+			const ceiling = -centerY - 120, boundDamping = 0.4;
 
-			// Active power-up modifiers
 			const activeHitRadius = state.game.shatterMs > 0 ? targetHitRadius * 1.45 : targetHitRadius;
 			const activeMinSpeed = state.game.shatterMs > 0
 				? baseMinPointerSpeed * 0.45
@@ -2280,7 +2207,6 @@
 				target.transform();
 				target.project();
 
-				// Offscreen bottom check
 				if (target.y > centerY + targetHitRadius * 2.4) {
 					targets.splice(i, 1);
 					const droppedKind = target.kind;
@@ -2288,17 +2214,13 @@
 					returnTarget(target);
 
 					if (isInGame() && !state.game.eliminated) {
-						// Bad power-ups & Prism boss do not directly penalize on drop
-						if (droppedKind === 'power_curse' || droppedKind === 'power_shatter' || droppedKind === 'prism_boss') {
-							continue;
-						}
+						if (droppedKind === 'power_curse' || droppedKind === 'power_shatter' || droppedKind === 'prism_boss') continue;
 						if (droppedKind === 'super_chaos') {
 							state.game.eliminated = true;
 							showToast('MISSED SUPER CUBE! ELIMINATED!', 2600);
 							continue;
 						}
 						if (state.game.mode === GAME_MODE_MP_UNLIMITED) {
-							// Lose ONLY if your own color drops
 							if (droppedColor === mp.myColor) {
 								state.game.eliminated = true;
 								showToast(`MISSED ${mp.myColor}! ELIMINATED!`, 2600);
@@ -2333,12 +2255,10 @@
 							target.hit = true;
 							const sparkSpeed = 7 + pointerSpeedScaled * 0.125;
 
-							// MP UNLIMITED: Attacking another player's color KICKS it away instead of breaking it
 							if (state.game.mode === GAME_MODE_MP_UNLIMITED && target.kind === 'normal' && target.ownerColorName && target.ownerColorName !== mp.myColor) {
 								target.xD = (pointerDeltaScaled.x || (Math.random() < 0.5 ? -18 : 18)) * 0.55;
 								target.yD = -18;
-								target.rotateXD += 0.25;
-								target.rotateYD += 0.25;
+								target.rotateXD += 0.25; target.rotateYD += 0.25;
 								sparkBurst(hitX, hitY, 10, sparkSpeed * 1.2);
 								if (pointerSpeedScaled > baseMinPointerSpeed) {
 									mp.outgoingQueue.push({ type: 'kick', targetColor: target.ownerColorName });
@@ -2353,43 +2273,35 @@
 							target.rotateYD += pointerDeltaScaled.x * 0.001;
 
 							if (pointerSpeedScaled > activeMinSpeed) {
-								// PRISM CHAOS BOSS: Accumulate damage on every fast slice
 								if (target.kind === 'prism_boss') {
 									const dmg = state.game.shatterMs > 0 ? 35 : (state.game.curseMs > 0 ? 8 : 15);
 									state.game.prismDmg += dmg;
 									incrementScore(25);
-									target.yD = Math.min(target.yD, -8); // Juggle slightly
+									target.yD = Math.min(target.yD, -8);
 									sparkBurst(hitX, hitY, 12, sparkSpeed * 1.2);
 									continue targetLoop;
 								}
 
-								// Bad power-up: Iron Curse
 								if (target.kind === 'power_curse') {
-									state.game.curseMs = 6500;
-									state.game.shatterMs = 0;
+									state.game.curseMs = 6500; state.game.shatterMs = 0;
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 12, sparkSpeed);
-									targets.splice(i, 1);
-									returnTarget(target);
+									targets.splice(i, 1); returnTarget(target);
 									showToast('IRON CURSE! CUBES HARDENED!', 1700);
 									renderBuffHud();
 									continue targetLoop;
 								}
 
-								// Good power-up: Shatter Blade
 								if (target.kind === 'power_shatter') {
-									state.game.shatterMs = 8000;
-									state.game.curseMs = 0;
+									state.game.shatterMs = 8000; state.game.curseMs = 0;
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 14, sparkSpeed * 1.3);
-									targets.splice(i, 1);
-									returnTarget(target);
+									targets.splice(i, 1); returnTarget(target);
 									showToast('SHATTER BLADE! 1-HIT BREAK!', 1700);
 									renderBuffHud();
 									continue targetLoop;
 								}
 
-								// Damage calculation (Shatter = instant break, Curse = half damage / extra hit)
 								const hitDmg = state.game.shatterMs > 0 ? 99 : (state.game.curseMs > 0 ? 0.5 : 1);
 								target.health -= hitDmg;
 								incrementScore(10);
@@ -2399,24 +2311,16 @@
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 9, sparkSpeed);
 
-									if (target.wireframe) {
-										slowmoRemaining = slowmoDuration;
-										spawnTime = 0;
-										spawnExtra = 2;
-									}
+									if (target.wireframe) { slowmoRemaining = slowmoDuration; spawnTime = 0; spawnExtra = 2; }
 									if (target.kind === 'time_fortified') {
-										state.game.timerSec += 30;
-										incrementScore(50);
-										showToast('+30 SECONDS!', 1300);
-										renderScoreHud();
+										state.game.timerSec += 30; incrementScore(50);
+										showToast('+30 SECONDS!', 1300); renderScoreHud();
 									}
 									if (target.kind === 'super_chaos') {
-										incrementScore(100);
-										showToast('SUPER CUBE DESTROYED!', 1300);
+										incrementScore(100); showToast('SUPER CUBE DESTROYED!', 1300);
 									}
 
-									targets.splice(i, 1);
-									returnTarget(target);
+									targets.splice(i, 1); returnTarget(target);
 								} else {
 									sparkBurst(hitX, hitY, 7, sparkSpeed);
 									updateTargetStroke(target);
@@ -2432,7 +2336,6 @@
 				target.hit = false;
 			}
 
-			// Fragments
 			const fragBackboardZ = backboardZ + fragRadius;
 			for (let i = frags.length - 1; i >= 0; i--) {
 				const f = frags[i];
@@ -2445,12 +2348,10 @@
 				f.transform(); f.project();
 
 				if (f.projected.y > centerY + targetHitRadius || f.projected.x < -width || f.projected.x > width || f.z > cameraFadeEndZ) {
-					frags.splice(i, 1);
-					returnFrag(f);
+					frags.splice(i, 1); returnFrag(f);
 				}
 			}
 
-			// Sparks
 			for (let i = sparks.length - 1; i >= 0; i--) {
 				const s = sparks[i];
 				s.life -= simTime;
@@ -2460,7 +2361,6 @@
 				s.yD += gravity * simSpeed;
 			}
 
-			// 3D scene aggregation
 			allVertices.length = 0; allPolys.length = 0;
 			allShadowVertices.length = 0; allShadowPolys.length = 0;
 
@@ -2479,7 +2379,6 @@
 			allVertices.forEach(projectVertex);
 			allPolys.forEach(p => computePolyNormal(p, 'normalCamera'));
 
-			// Shadows
 			transformVertices(allShadowVertices, allShadowVertices, 0, 0, 0, TAU / 8, 0, 0, 1, 1, 1);
 			allShadowPolys.forEach(p => computePolyNormal(p, 'normalWorld'));
 			const shadowMult = Math.SQRT2;
@@ -2491,13 +2390,12 @@
 		}
 
 		// ============================================================================
-		// DRAW (60 FPS + BLADE COSMETICS + PRISM SHADER)
+		// DRAW
 		// ============================================================================
 		function draw(ctx) {
 			ctx.lineJoin = 'bevel';
 			const nowHue = (performance.now() * 0.25) % 360;
 
-			// Shadows
 			ctx.fillStyle = shadowColor;
 			ctx.strokeStyle = shadowColor;
 			allShadowPolys.forEach(p => {
@@ -2510,7 +2408,6 @@
 				else ctx.fill();
 			});
 
-			// 3D Polygons
 			const prismRgb = hslToRgbObj(nowHue);
 			allPolys.forEach(p => {
 				if (!p.wireframe && p.normalCamera.z < 0) return;
@@ -2520,8 +2417,7 @@
 					ctx.strokeStyle = p.normalCamera.z < 0 ? p.strokeColorDark : p.strokeColor;
 				}
 
-				const v = p.vertices;
-				const lastV = v[v.length - 1];
+				const v = p.vertices, lastV = v[v.length - 1];
 				const fadeOut = p.middle.z > cameraFadeStartZ;
 
 				if (!p.wireframe) {
@@ -2530,9 +2426,7 @@
 					ctx.fillStyle = shadeColor(p.isPrism ? prismRgb : p.color, lightness);
 				}
 
-				if (fadeOut) {
-					ctx.globalAlpha = Math.max(0, 1 - (p.middle.z - cameraFadeStartZ) / cameraFadeRange);
-				}
+				if (fadeOut) ctx.globalAlpha = Math.max(0, 1 - (p.middle.z - cameraFadeStartZ) / cameraFadeRange);
 
 				ctx.beginPath();
 				ctx.moveTo(lastV.x, lastV.y);
@@ -2542,22 +2436,17 @@
 				if (fadeOut) ctx.globalAlpha = 1;
 			});
 
-			// Blade Cosmetic Colors + Buff Overrides
 			const blade = getActiveBlade();
 			let trailStyle = blade.trail === 'PRISM' ? `hsla(${nowHue}, 95%, 65%, 0.85)` : blade.trail;
 			let sparkStyle = blade.spark === 'PRISM' ? `hsla(${(nowHue + 60) % 360}, 95%, 72%, 0.95)` : blade.spark;
 			let coreStyle = blade.core;
 
 			if (state.game.shatterMs > 0) {
-				trailStyle = 'rgba(56, 249, 255, 0.9)';
-				coreStyle = '#ffffff';
-				sparkStyle = '#70ffff';
+				trailStyle = 'rgba(56, 249, 255, 0.9)'; coreStyle = '#ffffff'; sparkStyle = '#70ffff';
 			} else if (state.game.curseMs > 0) {
-				trailStyle = 'rgba(130, 50, 65, 0.72)';
-				coreStyle = '#ff6b81';
+				trailStyle = 'rgba(130, 50, 65, 0.72)'; coreStyle = '#ff6b81';
 			}
 
-			// 2D Sparks
 			ctx.strokeStyle = sparkStyle;
 			ctx.lineWidth = sparkThickness;
 			ctx.beginPath();
@@ -2568,7 +2457,6 @@
 			});
 			ctx.stroke();
 
-			// Blade Trail (outer glow + crisp inner core)
 			ctx.lineCap = 'round';
 			for (let i = 1; i < touchPoints.length; i++) {
 				const cur = touchPoints[i], prev = touchPoints[i - 1];
@@ -2597,19 +2485,15 @@
 		// ============================================================================
 		function setupCanvases() {
 			const ctx = canvas.getContext('2d');
-			const dpr = Math.min(window.devicePixelRatio || 1, 2); // Cap DPR at 2 for buttery mobile 60fps
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
 			let viewScale, width, height;
 
 			function handleResize() {
-				const w = window.innerWidth;
-				const h = window.innerHeight;
+				const w = window.innerWidth, h = window.innerHeight;
 				viewScale = h / 1000;
-				width = w / viewScale;
-				height = h / viewScale;
-				canvas.width = w * dpr;
-				canvas.height = h * dpr;
-				canvas.style.width = w + 'px';
-				canvas.style.height = h + 'px';
+				width = w / viewScale; height = h / viewScale;
+				canvas.width = w * dpr; canvas.height = h * dpr;
+				canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
 			}
 
 			handleResize();
@@ -2625,8 +2509,7 @@
 				if (frameTime < 0) frameTime = 17;
 				else if (frameTime > 68) frameTime = 68;
 
-				const halfW = width / 2;
-				const halfH = height / 2;
+				const halfW = width / 2, halfH = height / 2;
 				pointerScene.x = pointerScreen.x / viewScale - halfW;
 				pointerScene.y = pointerScreen.y / viewScale - halfH;
 
@@ -2645,8 +2528,7 @@
 
 		function handleCanvasPointerDown(x, y) {
 			if (!pointerIsDown) {
-				pointerIsDown = true;
-				pointerScreen.x = x; pointerScreen.y = y;
+				pointerIsDown = true; pointerScreen.x = x; pointerScreen.y = y;
 				if (isMenuVisible()) renderMenus();
 			}
 		}
@@ -2681,11 +2563,7 @@
 			});
 			canvas.addEventListener('touchmove', e => {
 				for (let t of e.changedTouches) {
-					if (t.identifier === activeTouchId) {
-						handleCanvasPointerMove(t.clientX, t.clientY);
-						e.preventDefault();
-						break;
-					}
+					if (t.identifier === activeTouchId) { handleCanvasPointerMove(t.clientX, t.clientY); e.preventDefault(); break; }
 				}
 			}, { passive: false });
 		}
@@ -2694,7 +2572,7 @@
 		updateUserBadge();
 		renderMenus();
 		setupCanvases();
-		if (profile.pendingSync) syncProfileIfOnline(false);
+		if (profile.username && profile.pendingSync) syncProfileIfOnline(false);
 	</script>
 </body>
 </html>
