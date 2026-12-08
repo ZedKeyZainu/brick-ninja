@@ -1,9 +1,11 @@
-const CACHE_NAME = 'brick-ninja-v10';
+const CACHE_NAME = 'brick-ninja-v11';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', event => {
@@ -32,7 +34,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Network-first: always pull latest GitHub updates online, fallback to cache offline
   event.respondWith(
     fetch(event.request)
       .then(resp => {
