@@ -93,6 +93,8 @@
 			color: #aaddff;
 			margin-top: 8px;
 			letter-spacing: 0.14em;
+			text-align: center;
+			padding: 0 16px;
 		}
 
 		.color-banner {
@@ -372,6 +374,7 @@
 			align-items: center;
 			padding: 20px 16px;
 			user-select: none;
+			-webkit-user-select: none;
 			text-align: center;
 			color: rgba(255, 255, 255, 0.94);
 			opacity: 0;
@@ -488,6 +491,8 @@
 			font-family: monospace;
 			font-size: 13px;
 			outline: none;
+			user-select: text;
+			-webkit-user-select: text;
 		}
 		input:focus, select:focus { border-color: #67d7f0; }
 
@@ -550,7 +555,12 @@
 			font-size: 2.2rem;
 			letter-spacing: 0.25em;
 			color: #67d7f0;
-			margin: 4px 0;
+			margin: 2px 0 0;
+			cursor: pointer;
+			padding: 4px 12px;
+			border-radius: 8px;
+			background: rgba(103, 215, 240, 0.08);
+			border: 1px dashed rgba(103, 215, 240, 0.35);
 		}
 		.msg-error { color: #ff6b81; font-size: 12px; min-height: 16px; word-break: break-word; }
 
@@ -750,7 +760,7 @@
 						<button type="button" class="small-btn primary" id="mpJoinBtn">JOIN</button>
 					</div>
 					<div class="legend-box">
-						<b>True Shared Screen:</b> Synced 3-2-1 start! Everyone sees the same targets, live opponent slashes, and real-time bounces.<br>
+						<b>Shared Screen:</b> Synced 3-2-1 start! Everyone competes for the SAME targets with live opponent blade trails and bounces.<br>
 						<b>Colored:</b> Cut YOUR color only; bounce others.<br>
 						<b>Chaos:</b> Cut any color! 50 cuts (then 100) launches a Super Target. Every 100 room cuts spawns the shared Prism Boss — lowest damage loses!
 					</div>
@@ -759,7 +769,8 @@
 
 				<div id="mpRoomBox" style="display:none; width:100%; flex-direction:column; align-items:center; gap:8px;">
 					<div class="sub-status" id="mpRoomModeLbl"></div>
-					<div class="room-code-big" id="mpRoomCodeLbl">----</div>
+					<div class="room-code-big" id="mpRoomCodeLbl" title="Tap to copy room code">----</div>
+					<div class="sub-status" style="margin-top:-6px; font-size:10px; opacity:0.6;">TAP CODE TO COPY</div>
 					<div class="list-box" id="mpPlayersList"></div>
 					<button type="button" class="primary" id="mpStartBtn" style="width:100%; display:none;">START MATCH</button>
 					<div class="sub-status" id="mpWaitLbl">Waiting for host...</div>
@@ -851,15 +862,15 @@
 		];
 
 		const SHAPES = [
-			{ id: 'menger',     name: 'Voxel Cube',  tag: 'CUBE',    unlockCubes: 0 },
-			{ id: 'cuboid',     name: 'Monolith',    tag: 'CUBOID',  unlockCubes: 25 },
-			{ id: 'pyramid',    name: 'Pyramid',     tag: 'PYRAMID', unlockCubes: 75 },
-			{ id: 'octa',       name: 'Diamond',     tag: 'OCTA',    unlockCubes: 150 },
-			{ id: 'cone',       name: 'Spire Cone',  tag: 'CONE',    unlockCubes: 250 },
-			{ id: 'sphere',     name: 'Geo Sphere',  tag: 'SPHERE',  unlockCubes: 400 },
-			{ id: 'hemi',       name: 'Dome',        tag: 'HEMI',    unlockCubes: 600 },
-			{ id: 'star',       name: 'Shuriken 3D', tag: 'STAR',    unlockCubes: 850 },
-			{ id: 'hex_poly',   name: 'Hex Prism',   tag: 'POLYGON', unlockCubes: 1100 }
+			{ id: 'menger',   name: 'Voxel Cube',  tag: 'CUBE',    unlockCubes: 0 },
+			{ id: 'cuboid',   name: 'Monolith',    tag: 'CUBOID',  unlockCubes: 25 },
+			{ id: 'pyramid',  name: 'Pyramid',     tag: 'PYRAMID', unlockCubes: 75 },
+			{ id: 'octa',     name: 'Diamond',     tag: 'OCTA',    unlockCubes: 150 },
+			{ id: 'cone',     name: 'Spire Cone',  tag: 'CONE',    unlockCubes: 250 },
+			{ id: 'sphere',   name: 'Geo Sphere',  tag: 'SPHERE',  unlockCubes: 400 },
+			{ id: 'hemi',     name: 'Dome',        tag: 'HEMI',    unlockCubes: 600 },
+			{ id: 'star',     name: 'Shuriken 3D', tag: 'STAR',    unlockCubes: 850 },
+			{ id: 'hex_poly', name: 'Hex Prism',   tag: 'POLYGON', unlockCubes: 1100 }
 		];
 
 		const COLOR_SCHEMES = [
@@ -1070,28 +1081,36 @@
 			menus: { active: MENU_MAIN }
 		};
 
+		// Shared-Screen Arena & Network State (v5 Lock-Free Trails + Min-RTT Sync)
 		const mp = {
 			room: null,
 			myColor: 'RED',
 			matchId: 0,
 			inMatch: false,
 			starting: false,
+			busyAction: false,
 			reqSeq: 0,
 			pollTimeout: null,
 			inFlight: false,
 			flushRequested: false,
 			lastEventId: 0,
-			lastSlashId: 0,
 			serverOffsetMs: 0,
+			minRttMs: Infinity,
 			outgoingQueue: [],
-			pendingSlash: null,
-			slashSendCooldown: 0,
+			// Continuous live blade trail recording & replay
+			localTrailSeq: 1,
+			activeStroke: null,        // { seq, startMs, lastSampleMs, pts: [x,y,dt,...] }
+			outgoingTrails: [],        // completed/chunked strokes waiting to upload
+			trailCursors: {},          // { [playerId]: lastSeqReceived }
+			remoteRibbonTracks: new Map(), // playerId -> { from, color, queue: [], points: [], activeLabel }
+			// Deterministic shared-screen arena state
 			arenaSeed: 12345,
 			arenaColors: ['RED', 'BLUE'],
 			sharedSpawnIndex: 0,
-			nextSharedSpawnMs: 500,
+			nextSharedSpawnMs: 450,
 			consumedUids: new Set(),
-			pendingBounces: new Map(), // uid -> bounce op (for early bounces before local spawn)
+			optimisticGoldUids: new Set(),
+			pendingBounces: new Map(),
 			pendingDrops: [],
 			pendingSuperSpawns: [],
 			pendingPrismSpawn: false,
@@ -1121,12 +1140,32 @@
 			return Date.now() + mp.serverOffsetMs;
 		}
 
-		// Can be negative during the 3-second synced countdown!
+		// NTP-style min-RTT clock offset calibration so all devices share the exact same t=0
+		function updateServerClock(reqSentAt, serverTime) {
+			if (!serverTime) return;
+			const nowLocal = Date.now();
+			const rtt = Math.max(20, nowLocal - reqSentAt);
+			const estOffset = serverTime - (nowLocal - rtt * 0.5);
+			if (mp.serverOffsetMs === 0 || rtt <= mp.minRttMs + 40) {
+				mp.minRttMs = Math.min(mp.minRttMs, rtt);
+				mp.serverOffsetMs = mp.serverOffsetMs === 0
+					? estOffset
+					: (mp.serverOffsetMs * 0.5 + estOffset * 0.5);
+			} else {
+				mp.serverOffsetMs = mp.serverOffsetMs * 0.85 + estOffset * 0.15;
+			}
+		}
+
 		function getMatchElapsedMs() {
 			if (isOnlineMpMode() && mp.room && mp.room.startedAt > 0) {
 				return getServerNow() - mp.room.startedAt;
 			}
 			return state.game.elapsedMs;
+		}
+
+		function isColorOwnedByAlivePlayer(colorName) {
+			if (!colorName) return false;
+			return getArenaPlayers().some(p => p.alive && p.color === colorName);
 		}
 
 		function getActiveBlade()  { return BLADES.find(b => b.id === profile.bladeId) || BLADES[0]; }
@@ -1213,18 +1252,8 @@
 				y2: y + uy * 0.55,
 				color: colorHex || '#ffffff',
 				label,
-				life: 330,
-				maxLife: 330
-			});
-		}
-
-		function addRemoteLineSlash(x1, y1, x2, y2, colorHex, label = '') {
-			remoteSlashes.push({
-				x1, y1, x2, y2,
-				color: colorHex || '#ffffff',
-				label,
-				life: 280,
-				maxLife: 280
+				life: 320,
+				maxLife: 320
 			});
 		}
 
@@ -1574,12 +1603,9 @@
 			vertices.push({ x: 0, y: rad, z: 0 });
 			const polys = [];
 
-			// Top cap
 			for (let sl = 0; sl < slices; sl++) {
-				const a = 1 + sl, b = 1 + ((sl + 1) % slices);
-				polys.push({ vIndexes: [0, a, b] });
+				polys.push({ vIndexes: [0, 1 + sl, 1 + ((sl + 1) % slices)] });
 			}
-			// Middle quads
 			for (let st = 0; st < stacks - 2; st++) {
 				const r1 = 1 + st * slices;
 				const r2 = 1 + (st + 1) * slices;
@@ -1588,18 +1614,16 @@
 					polys.push({ vIndexes: [r1 + sl, r2 + sl, r2 + nxt, r1 + nxt] });
 				}
 			}
-			// Bottom cap
 			const lastRing = 1 + (stacks - 2) * slices;
 			for (let sl = 0; sl < slices; sl++) {
-				const a = lastRing + sl, b = lastRing + ((sl + 1) % slices);
-				polys.push({ vIndexes: [botIdx, b, a] });
+				polys.push({ vIndexes: [botIdx, lastRing + ((sl + 1) % slices), lastRing + sl] });
 			}
 			return orientPolysOutward({ vertices, polys });
 		}
 
 		function makeHemisphereModel(r, stacks = 3, slices = 10) {
 			const rad = r * 1.24;
-			const yShift = rad * 0.38; // Keep origin (0,0,0) cleanly inside the dome
+			const yShift = rad * 0.38;
 			const vertices = [{ x: 0, y: -rad + yShift, z: 0 }];
 			for (let st = 1; st <= stacks; st++) {
 				const phi = (st / stacks) * (Math.PI * 0.5);
@@ -1748,7 +1772,7 @@
 		}
 
 		// ============================================================================
-		// STRING-KEYED TARGET & FRAGMENT POOLS (ZERO CRASHES ON CUSTOM THEMES)
+		// STRING-KEYED TARGET POOLS & SHARED-SCREEN SPAWNER
 		// ============================================================================
 		const targets = [];
 		const targetPools = new Map();
@@ -1810,13 +1834,15 @@
 		};
 		function resetAllTargets() { while (targets.length) returnTarget(targets.pop()); }
 
-		// Kinematic step helper for shared-screen fast-forwarding
+		// Kinematic step helper for shared-screen lag compensation
 		function advanceTargetKinematics(target, elapsedMs, diffMult) {
 			if (elapsedMs <= 0) return;
 			const capped = Math.min(elapsedMs, 1800);
 			const steps = Math.max(1, Math.round(capped / 16.6667));
 			const dt = (capped / steps) / 16.6667;
-			const phys = dt * (0.75 + 0.25 * diffMult);
+			const surgeOn = state.game.surgeMs > 0;
+			const phys = dt * (0.75 + 0.25 * diffMult) * (surgeOn ? 1.28 : 1);
+			const gMult = surgeOn ? 1.55 : 1;
 			const leftB = -SHARED_ARENA_HALF_W, rightB = SHARED_ARENA_HALF_W;
 			const ceil = -SHARED_ARENA_HALF_H - 95;
 			for (let s = 0; s < steps; s++) {
@@ -1825,7 +1851,7 @@
 				if (target.y < ceil) { target.y = ceil; target.yD = 0; }
 				if (target.x < leftB) { target.x = leftB; target.xD *= -0.48; }
 				else if (target.x > rightB) { target.x = rightB; target.xD *= -0.48; }
-				target.yD += gravity * phys;
+				target.yD += gravity * gMult * phys;
 				target.rotateX += target.rotateXD * phys;
 				target.rotateY += target.rotateYD * phys;
 				target.rotateZ += target.rotateZD * phys;
@@ -1917,7 +1943,7 @@
 			};
 		})();
 
-		// Deterministic Shared-Screen Spawner (with kinematic fast-forward & early bounce replay!)
+		// Deterministic Shared-Screen Spawner (every device spawns the exact same blocks!)
 		function spawnSharedCube(idx, spawnTimeMs, currentMatchElapsedMs) {
 			const uid = 'c_' + idx;
 			if (mp.consumedUids.has(uid)) return;
@@ -1985,11 +2011,9 @@
 			if (axes[0] === 'x') target.rotateXD = s1; else if (axes[0] === 'y') target.rotateYD = s1; else target.rotateZD = s1;
 			if (axes[1] === 'x') target.rotateXD = s2; else if (axes[1] === 'y') target.rotateYD = s2; else target.rotateZD = s2;
 
-			// Fast-forward by exact spawn lag so all screens align to the pixel
 			const lagMs = currentMatchElapsedMs - spawnTimeMs;
 			if (lagMs > 16) advanceTargetKinematics(target, lagMs, spdMult);
 
-			// Replay any bounce that arrived before this cube spawned locally
 			if (mp.pendingBounces.has(uid)) {
 				const pendingEv = mp.pendingBounces.get(uid);
 				mp.pendingBounces.delete(uid);
@@ -2030,7 +2054,6 @@
 			}
 			targets.push(t);
 		}
-
 		// ============================================================================
 		// FRAGMENTS & SPARKS (CAPPED FOR 60 FPS)
 		// ============================================================================
@@ -2061,7 +2084,7 @@
 				transformVertices(basePositions, prevPositions, target.x - target.xD, target.y - target.yD, target.z - target.zD, target.rotateX - target.rotateXD, target.rotateY - target.rotateYD, target.rotateZ - target.rotateZD, sc, sc, sc);
 				transformVertices(baseNormals, posNormals, 0, 0, 0, target.rotateX, target.rotateY, target.rotateZ, 1, 1, 1);
 
-				const step = frags.length > 90 ? 2 : 1; // Adaptive density for smooth mobile 60fps
+				const step = frags.length > 90 ? 2 : 1;
 				for (let i = 0; i < basePositions.length; i += step) {
 					if (frags.length >= MAX_FRAGS) break;
 					const pos = positions[i], prev = prevPositions[i], n = posNormals[i];
@@ -2104,6 +2127,162 @@
 				const spd = (1 - Math.random() ** 3) * maxSpeed;
 				addSpark(x, y, Math.sin(a) * spd, Math.cos(a) * spd, color);
 			}
+		}
+
+		// ============================================================================
+		// CONTINUOUS LIVE BLADE TRAIL RECORDER & REPLAY ENGINE (V5)
+		// ============================================================================
+		function pushStrokeToOutgoing(stroke) {
+			if (!stroke || !stroke.pts || stroke.pts.length < 6) return;
+			mp.outgoingTrails.push({ seq: stroke.seq, pts: stroke.pts });
+			if (mp.outgoingTrails.length > 6) mp.outgoingTrails = mp.outgoingTrails.slice(-6);
+		}
+
+		function recordLocalTrailSample(x, y) {
+			if (!isInGame() || !isOnlineMpMode() || state.game.eliminated) return;
+			if (getMatchElapsedMs() < 0) return;
+			const now = performance.now();
+			const rx = Math.round(x), ry = Math.round(y);
+
+			if (!mp.activeStroke) {
+				mp.activeStroke = {
+					seq: mp.localTrailSeq++,
+					startMs: now,
+					lastSampleMs: now,
+					lastX: rx,
+					lastY: ry,
+					pts: [rx, ry, 0]
+				};
+				return;
+			}
+
+			const s = mp.activeStroke;
+			const dist = Math.hypot(rx - s.lastX, ry - s.lastY);
+			const sinceLast = now - s.lastSampleMs;
+			if (sinceLast < 22 && dist < 12) return;
+
+			const dt = Math.round(now - s.startMs);
+			s.pts.push(rx, ry, dt);
+			s.lastSampleMs = now;
+			s.lastX = rx;
+			s.lastY = ry;
+
+			// Chunk every 12 points (~240ms) and overlap the last point so opponent ribbons stay continuous
+			if (s.pts.length >= 36 || dt >= 260) {
+				pushStrokeToOutgoing(s);
+				mp.activeStroke = {
+					seq: mp.localTrailSeq++,
+					startMs: now,
+					lastSampleMs: now,
+					lastX: rx,
+					lastY: ry,
+					pts: [rx, ry, 0]
+				};
+			}
+		}
+
+		function finalizeLocalTrail() {
+			if (!mp.activeStroke) return;
+			if (mp.activeStroke.pts.length >= 6) {
+				pushStrokeToOutgoing(mp.activeStroke);
+			}
+			mp.activeStroke = null;
+		}
+
+		function processLiveTrails(liveTrails) {
+			if (!liveTrails || typeof liveTrails !== 'object') return;
+			const now = performance.now();
+
+			Object.keys(liveTrails).forEach(pid => {
+				if (pid === CLIENT_ID) return;
+				const bundle = liveTrails[pid];
+				if (!bundle || !Array.isArray(bundle.strokes) || !bundle.strokes.length) return;
+
+				const colHex = (COLOR_BY_NAME[bundle.fromColor] || BLUE).hex;
+				let track = mp.remoteRibbonTracks.get(pid);
+				if (!track) {
+					track = {
+						from: bundle.from || 'Opponent',
+						colorHex: colHex,
+						lastSeq: 0,
+						lastEndX: null,
+						lastEndY: null,
+						lastQueueMs: now,
+						queue: [],
+						points: []
+					};
+					mp.remoteRibbonTracks.set(pid, track);
+				} else {
+					track.from = bundle.from || track.from;
+					track.colorHex = colHex;
+				}
+
+				const sorted = bundle.strokes.slice().sort((a, b) => (a.seq || 0) - (b.seq || 0));
+				sorted.forEach(st => {
+					if (!st || !Array.isArray(st.pts) || st.pts.length < 6) return;
+					if (st.seq <= (mp.trailCursors[pid] || 0)) return;
+					mp.trailCursors[pid] = st.seq;
+
+					const p0x = st.pts[0], p0y = st.pts[1];
+					const isContinuation = (st.seq === track.lastSeq + 1) &&
+						track.lastEndX !== null &&
+						Math.hypot(p0x - track.lastEndX, p0y - track.lastEndY) < 18;
+
+					const basePlayMs = isContinuation
+						? Math.max(now, Math.min(track.lastQueueMs, now + 180))
+						: now;
+
+					let maxPlayMs = basePlayMs;
+					for (let i = 0; i + 2 < st.pts.length; i += 3) {
+						const px = st.pts[i];
+						const py = st.pts[i + 1];
+						const dt = clamp(st.pts[i + 2], 0, 420) * 0.85;
+						const playAt = basePlayMs + dt;
+						maxPlayMs = Math.max(maxPlayMs, playAt);
+						track.queue.push({
+							x: px,
+							y: py,
+							playAt,
+							isBreak: i === 0 && !isContinuation
+						});
+					}
+
+					const lastIdx = st.pts.length - 3;
+					track.lastSeq = st.seq;
+					track.lastEndX = st.pts[lastIdx];
+					track.lastEndY = st.pts[lastIdx + 1];
+					track.lastQueueMs = maxPlayMs + 16;
+				});
+
+				if (track.queue.length > 80) {
+					track.queue = track.queue.slice(-80);
+				}
+			});
+		}
+
+		function tickRemoteRibbons(rawFrameTime) {
+			if (!mp.remoteRibbonTracks.size) return;
+			const now = performance.now();
+
+			mp.remoteRibbonTracks.forEach(track => {
+				while (track.queue.length > 0 && track.queue[0].playAt <= now) {
+					const item = track.queue.shift();
+					track.points.push({
+						x: item.x,
+						y: item.y,
+						life: 240,
+						maxLife: 240,
+						isBreak: item.isBreak
+					});
+				}
+				for (let i = track.points.length - 1; i >= 0; i--) {
+					track.points[i].life -= rawFrameTime;
+					if (track.points[i].life <= 0) track.points.splice(i, 1);
+				}
+				if (track.points.length > 48) {
+					track.points.splice(0, track.points.length - 48);
+				}
+			});
 		}
 
 		// ============================================================================
@@ -2323,7 +2502,9 @@
 			mp.sharedSpawnIndex = 0;
 			mp.nextSharedSpawnMs = 550;
 			mp.consumedUids.clear();
+			mp.optimisticGoldUids.clear();
 			mp.pendingBounces.clear();
+			mp.remoteRibbonTracks.clear();
 			mp.pendingDrops = [];
 			mp.pendingSuperSpawns = [];
 			mp.pendingPrismSpawn = false;
@@ -2620,7 +2801,7 @@
 
 		function setActiveMenu(menu) { state.menus.active = menu; renderMenus(); }
 
-		let activeThemeTab = 'blades'; // 'blades' | 'shapes' | 'colors'
+		let activeThemeTab = 'blades';
 
 		function renderThemesMenu() {
 			$('#themeCubesLbl').textContent = `Total Smashed: ${formatNumber(profile.totalCubes)}`;
@@ -2668,7 +2849,7 @@
 						if (!unlocked) { showToast(`Smash ${sh.unlockCubes - profile.totalCubes} more to unlock!`); return; }
 						profile.shapeId = sh.id;
 						saveProfile();
-						resetAllTargets(); // Immediate live preview behind menu
+						resetAllTargets();
 						renderThemesMenu();
 						showToast(`Shape set to ${sh.name}`);
 					});
@@ -2692,7 +2873,7 @@
 						profile.schemeId = sc.id;
 						saveProfile();
 						applyBackgroundTheme();
-						resetAllTargets(); // Immediate live preview behind menu
+						resetAllTargets();
 						renderThemesMenu();
 						showToast(`Theme set to ${sc.name}`);
 					});
@@ -2836,7 +3017,7 @@
 		});
 
 		// ============================================================================
-		// SHARED-SCREEN ONLINE MULTIPLAYER CLIENT (V4 AUTHORITATIVE SYNC)
+		// SHARED-SCREEN ONLINE MULTIPLAYER CLIENT (V5 LOCK-FREE TRAILS)
 		// ============================================================================
 		function getPlayerName() {
 			if (profile.username) return profile.username;
@@ -2878,7 +3059,16 @@
 				: `Waiting for ${mp.room.host} to start...`;
 		}
 
-		function scheduleMpPoll(delayMs = 220) {
+		handleClick($('#mpRoomCodeLbl'), () => {
+			if (!mp.room || !mp.room.code) return;
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(mp.room.code).then(() => showToast(`Copied room code ${mp.room.code}!`)).catch(() => showToast(`Code: ${mp.room.code}`));
+			} else {
+				showToast(`Room code: ${mp.room.code}`);
+			}
+		});
+
+		function scheduleMpPoll(delayMs = 150) {
 			stopMpPolling();
 			if (!mp.room) return;
 			mp.pollTimeout = setTimeout(pollMpRoom, delayMs);
@@ -2889,10 +3079,10 @@
 		function flushMpSync() {
 			if (!mp.room || !mp.inMatch) return;
 			if (mp.inFlight) { mp.flushRequested = true; return; }
-			scheduleMpPoll(35);
+			scheduleMpPoll(25);
 		}
 
-		function leaveCurrentMpRoom() {
+		function leaveCurrentMpRoom(useKeepalive = false) {
 			if (!mp.room) return;
 			const code = mp.room.code;
 			mp.reqSeq++;
@@ -2900,8 +3090,27 @@
 			mp.room = null;
 			mp.inMatch = false;
 			mp.matchId = 0;
-			apiCall({ action: 'mp_leave', code, clientId: CLIENT_ID });
+			mp.remoteRibbonTracks.clear();
+			const body = JSON.stringify({ action: 'mp_leave', code, clientId: CLIENT_ID });
+			if (useKeepalive) {
+				try {
+					fetch(API_URL, {
+						method: 'POST',
+						keepalive: true,
+						redirect: 'follow',
+						headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+						body
+					}).catch(() => {});
+				} catch (e) {}
+			} else {
+				apiCall({ action: 'mp_leave', code, clientId: CLIENT_ID });
+			}
 		}
+
+		// Reliable mobile/desktop tab-close room cleanup
+		window.addEventListener('pagehide', e => {
+			if (!e.persisted && mp.room) leaveCurrentMpRoom(true);
+		});
 
 		function reconcileCubeOps(cubeOps) {
 			if (!cubeOps) return;
@@ -2929,12 +3138,13 @@
 					if (t) {
 						if ((op.ts || 0) > t.lastSyncTs) applyRemoteBounceToTarget(t, op);
 					} else if (!mp.consumedUids.has(uid)) {
-						// Save bounce to replay the instant this cube spawns locally
 						mp.pendingBounces.set(uid, op);
 					}
 				}
 			});
 		}
+
+		let prismFinalFlushedWave = -1;
 
 		async function pollMpRoom() {
 			if (!mp.room || mp.inFlight || mp.starting) return;
@@ -2945,8 +3155,25 @@
 
 			const activeInMatch = mp.inMatch && isInGame() && isOnlineMpMode() && mp.matchId > 0;
 			const outgoing = activeInMatch ? mp.outgoingQueue.splice(0, 14) : [];
-			const slash = activeInMatch ? mp.pendingSlash : null;
-			mp.pendingSlash = null;
+
+			// Snapshot any live in-progress blade stroke if user is actively swiping right now
+			let trailsToSend = [];
+			if (activeInMatch) {
+				if (mp.activeStroke && mp.activeStroke.pts.length >= 6) {
+					const s = mp.activeStroke;
+					const lastX = s.lastX, lastY = s.lastY;
+					pushStrokeToOutgoing(s);
+					mp.activeStroke = {
+						seq: mp.localTrailSeq++,
+						startMs: performance.now(),
+						lastSampleMs: performance.now(),
+						lastX,
+						lastY,
+						pts: [lastX, lastY, 0]
+					};
+				}
+				trailsToSend = mp.outgoingTrails.splice(0, 5);
+			}
 
 			const payload = {
 				action: 'mp_sync',
@@ -2954,18 +3181,17 @@
 				clientId: CLIENT_ID,
 				username: getPlayerName(),
 				sinceEventId: mp.lastEventId,
-				sinceSlashId: mp.lastSlashId,
+				trailCursors: mp.trailCursors,
 				inMatch: activeInMatch,
 				matchId: mp.matchId
 			};
 			if (activeInMatch) {
 				payload.score = state.game.score;
-				payload.cuts = state.game.cubeCount;
 				payload.timer = Math.ceil(state.game.timerSec);
 				payload.prismDmg = state.game.prismDmg;
 				payload.eliminated = state.game.eliminated;
-				payload.outgoing = outgoing;
-				if (slash) payload.slash = slash;
+				if (outgoing.length) payload.outgoing = outgoing;
+				if (trailsToSend.length) payload.trails = trailsToSend;
 			}
 
 			const res = await apiCall(payload);
@@ -2975,29 +3201,37 @@
 
 			if (!res.ok || !res.room) {
 				if (outgoing.length) mp.outgoingQueue.unshift(...outgoing);
-				scheduleMpPoll(res.retry ? 220 : 600);
+				if (trailsToSend.length) mp.outgoingTrails.unshift(...trailsToSend);
+				scheduleMpPoll(450);
 				return;
 			}
 
-			// Handle deduplicated cuts (if another player broke the same cube first)
+			// Re-queue room mutations if lock was momentarily busy (lock-free trails still succeeded!)
+			if (res.retryOutgoing && outgoing.length) {
+				mp.outgoingQueue.unshift(...outgoing);
+			}
+
+			// Roll back optimistic score / gold +30s / totalCubes if another player broke the same cube first
 			if (Array.isArray(res.rejectedUids) && res.rejectedUids.length > 0 && activeInMatch) {
-				const n = res.rejectedUids.length;
-				state.game.cubeCount = Math.max(0, state.game.cubeCount - n);
-				state.game.score = Math.max(0, state.game.score - n * 10);
-				if (isChaosMode()) state.game.chaosCuts = Math.max(0, state.game.chaosCuts - n);
+				res.rejectedUids.forEach(uid => {
+					const wasGold = mp.optimisticGoldUids.has(uid);
+					mp.optimisticGoldUids.delete(uid);
+					state.game.cubeCount = Math.max(0, state.game.cubeCount - 1);
+					profile.totalCubes = Math.max(0, profile.totalCubes - 1);
+					state.game.score = Math.max(0, state.game.score - (wasGold ? 60 : 10));
+					if (wasGold) {
+						state.game.timerSec = Math.max(0, state.game.timerSec - 30);
+						showToast('OPPONENT BEAT YOU TO +30s!', 1200);
+					}
+					if (isChaosMode()) state.game.chaosCuts = Math.max(0, state.game.chaosCuts - 1);
+				});
 				renderScoreHud();
 			}
 
-			if (res.serverTime) {
-				const rtt = Date.now() - reqSentAt;
-				const estimatedOffset = res.serverTime - (Date.now() - rtt * 0.5);
-				mp.serverOffsetMs = mp.serverOffsetMs === 0
-					? estimatedOffset
-					: (mp.serverOffsetMs * 0.65 + estimatedOffset * 0.35);
-			}
+			updateServerClock(reqSentAt, res.serverTime);
 
 			if (mp.inMatch && res.room.status === 'waiting') {
-				scheduleMpPoll(220);
+				scheduleMpPoll(200);
 				return;
 			}
 
@@ -3013,11 +3247,16 @@
 					launchMpMatch(mp.room);
 				}
 				processRoomEvents(mp.room.events || []);
-				processRoomSlashes(mp.room.slashes || []);
+				processLiveTrails(mp.room.liveTrails);
 				reconcileCubeOps(mp.room.cubeOps);
 
+				// Sync room-wide Slow-Mo and Magma Surge so physics never drift between phones
 				if (mp.room.slowmoUntil && getServerNow() < mp.room.slowmoUntil) {
 					slowmoRemaining = Math.max(slowmoRemaining, mp.room.slowmoUntil - getServerNow());
+				}
+				if (mp.room.surgeUntil && getServerNow() < mp.room.surgeUntil) {
+					state.game.surgeMs = Math.max(state.game.surgeMs, mp.room.surgeUntil - getServerNow());
+					renderBuffHud();
 				}
 
 				if (mp.room.prismActive) {
@@ -3037,26 +3276,16 @@
 				}
 				renderMpRosterHud();
 				renderChaosHud();
-				scheduleMpPoll(mp.flushRequested || mp.outgoingQueue.length ? 70 : 210);
+				const hasPendingWork = mp.flushRequested || mp.outgoingQueue.length > 0 || mp.outgoingTrails.length > 0;
+				scheduleMpPoll(hasPendingWork ? 55 : 150);
 			} else if (mp.room.status === 'finished') {
 				if (mp.inMatch) {
 					mp.inMatch = false;
 					prismBannerNode.classList.remove('active');
 					finishMpMatch(mp.room);
 				}
-				// Poll slowly on result screen so Guests catch an instant Host Rematch
-				scheduleMpPoll(1100);
+				scheduleMpPoll(1000);
 			}
-		}
-
-		function processRoomSlashes(slashes) {
-			slashes.forEach(sl => {
-				if (sl.id <= mp.lastSlashId) return;
-				mp.lastSlashId = sl.id;
-				if (sl.fromId === CLIENT_ID) return;
-				const col = (COLOR_BY_NAME[sl.fromColor] || BLUE).hex;
-				addRemoteLineSlash(sl.x1, sl.y1, sl.x2, sl.y2, col, sl.from);
-			});
 		}
 
 		function processRoomEvents(events) {
@@ -3108,8 +3337,13 @@
 					} else {
 						showToast(`${ev.from} LAUNCHED ${ev.targetColor} SUPER CUBE!`, 1600);
 					}
+				} else if (ev.type === 'slowmo' && ev.fromId !== CLIENT_ID) {
+					showToast(`${ev.from} TRIGGERED SLOW-MO!`, 1200);
+				} else if (ev.type === 'surge' && ev.fromId !== CLIENT_ID) {
+					showToast(`${ev.from} TRIGGERED MAGMA SURGE!`, 1400);
 				} else if (ev.type === 'prism_spawn') {
 					state.game.prismDmg = 0;
+					prismFinalFlushedWave = -1;
 					mp.pendingPrismSpawn = true;
 					showToast('PRISM BOSS! SLASH FOR MAX DAMAGE!', 2500);
 				} else if (ev.type === 'prism_loser') {
@@ -3125,9 +3359,11 @@
 			mp.matchId = room.matchId;
 			mp.inMatch = true;
 			mp.lastEventId = 0;
-			mp.lastSlashId = 0;
 			mp.outgoingQueue = [];
-			mp.pendingSlash = null;
+			mp.activeStroke = null;
+			mp.outgoingTrails = [];
+			mp.trailCursors = {};
+			mp.remoteRibbonTracks.clear();
 			mp.arenaSeed = room.seed;
 			mp.arenaColors = Array.isArray(room.playerColors) && room.playerColors.length
 				? room.playerColors
@@ -3135,10 +3371,12 @@
 			mp.sharedSpawnIndex = 0;
 			mp.nextSharedSpawnMs = 450;
 			mp.consumedUids.clear();
+			mp.optimisticGoldUids.clear();
 			mp.pendingBounces.clear();
 			mp.pendingDrops = [];
 			mp.pendingSuperSpawns = [];
 			mp.pendingPrismSpawn = false;
+			prismFinalFlushedWave = -1;
 
 			const me = room.players[CLIENT_ID];
 			if (me) mp.myColor = me.color;
@@ -3178,31 +3416,42 @@
 		async function startOrRematchMpRoom() {
 			if (!mp.room || mp.starting) return;
 			mp.starting = true;
+			$('#mpStartBtn').disabled = true;
+			$('.play-again-btn').disabled = true;
 			mp.reqSeq++;
 			stopMpPolling();
+			const reqSentAt = Date.now();
 			const res = await apiCall({ action: 'mp_start', code: mp.room.code, clientId: CLIENT_ID });
 			mp.starting = false;
+			$('#mpStartBtn').disabled = false;
 			if (!res.ok) {
+				$('.play-again-btn').disabled = false;
 				showToast(res.error);
-				scheduleMpPoll(700);
+				scheduleMpPoll(650);
 				return;
 			}
-			if (res.serverTime) mp.serverOffsetMs = res.serverTime - Date.now();
+			updateServerClock(reqSentAt, res.serverTime);
 			mp.room = res.room;
 			launchMpMatch(res.room);
-			scheduleMpPoll(210);
+			scheduleMpPoll(150);
 		}
 
 		handleClick($('#mpCreateBtn'), async () => {
+			if (mp.busyAction) return;
+			mp.busyAction = true;
+			$('#mpCreateBtn').disabled = true;
 			$('#mpMsg').textContent = 'Creating room...';
 			state.game.eliminated = false;
-			mp.inMatch = false; mp.matchId = 0; mp.lastEventId = 0; mp.lastSlashId = 0;
+			mp.inMatch = false; mp.matchId = 0; mp.lastEventId = 0; mp.minRttMs = Infinity;
+			const reqSentAt = Date.now();
 			const res = await apiCall({
 				action: 'mp_create', clientId: CLIENT_ID, username: getPlayerName(), mode: $('#mpModeSelect').value
 			});
+			mp.busyAction = false;
+			$('#mpCreateBtn').disabled = false;
 			if (!res.ok) { $('#mpMsg').textContent = res.error; return; }
 			$('#mpMsg').textContent = '';
-			if (res.serverTime) mp.serverOffsetMs = res.serverTime - Date.now();
+			updateServerClock(reqSentAt, res.serverTime);
 			mp.room = res.room;
 			mp.myColor = res.room.players[CLIENT_ID].color;
 			renderMpLobby();
@@ -3210,15 +3459,21 @@
 		});
 
 		handleClick($('#mpJoinBtn'), async () => {
+			if (mp.busyAction) return;
 			const code = $('#mpCodeInput').value.trim().toUpperCase();
 			if (code.length < 4) { $('#mpMsg').textContent = 'Enter 4-character room code.'; return; }
+			mp.busyAction = true;
+			$('#mpJoinBtn').disabled = true;
 			$('#mpMsg').textContent = 'Joining...';
 			state.game.eliminated = false;
-			mp.inMatch = false; mp.matchId = 0; mp.lastEventId = 0; mp.lastSlashId = 0;
+			mp.inMatch = false; mp.matchId = 0; mp.lastEventId = 0; mp.minRttMs = Infinity;
+			const reqSentAt = Date.now();
 			const res = await apiCall({ action: 'mp_join', code, clientId: CLIENT_ID, username: getPlayerName() });
+			mp.busyAction = false;
+			$('#mpJoinBtn').disabled = false;
 			if (!res.ok) { $('#mpMsg').textContent = res.error; return; }
 			$('#mpMsg').textContent = '';
-			if (res.serverTime) mp.serverOffsetMs = res.serverTime - Date.now();
+			updateServerClock(reqSentAt, res.serverTime);
 			mp.room = res.room;
 			mp.myColor = res.room.players[CLIENT_ID].color;
 			renderMpLobby();
@@ -3226,7 +3481,7 @@
 		});
 
 		handleClick($('#mpStartBtn'), () => startOrRematchMpRoom());
-		handleClick($('#mpLeaveBtn'), () => { leaveCurrentMpRoom(); renderMpLobby(); });
+		handleClick($('#mpLeaveBtn'), () => { leaveCurrentMpRoom(false); renderMpLobby(); });
 
 		// Navigation
 		handleClick($('.open-play-btn'),   () => setActiveMenu(MENU_PLAY));
@@ -3257,7 +3512,7 @@
 			}
 		});
 		handleClick($('.menu-btn--score'), () => {
-			if (mp.room) leaveCurrentMpRoom();
+			if (mp.room) leaveCurrentMpRoom(false);
 			setActiveMenu(MENU_MAIN);
 		});
 
@@ -3299,6 +3554,9 @@
 		function resetGame() {
 			resetAllTargets();
 			remoteSlashes.length = 0;
+			mp.remoteRibbonTracks.clear();
+			mp.activeStroke = null;
+			mp.outgoingTrails = [];
 			chaosTargetsNode.dataset.key = '';
 			chaosTargetsNode.innerHTML = '';
 			state.game.time = 0;
@@ -3359,7 +3617,7 @@
 		});
 
 		// ============================================================================
-		// CORE GAME TICK (60 FPS + SYNCED COUNTDOWN + LIVE SLASH BROADCAST)
+		// CORE GAME TICK (60 FPS + SYNCED PHYSICS + LIVE RIBBON REPLAY)
 		// ============================================================================
 		let spawnTime = 0;
 		const pointerDelta = { x: 0, y: 0 };
@@ -3395,6 +3653,8 @@
 			}
 
 			if (isColoredMode()) {
+				// Orphaned color from an eliminated player never penalizes anyone
+				if (!isColorOwnedByAlivePlayer(ownerColorName)) return false;
 				if (ownerColorName === mp.myColor) {
 					if (consumeShield(`MISSED ${mp.myColor}`)) return false;
 					state.game.eliminated = true;
@@ -3432,13 +3692,11 @@
 		function tick(width, height, simTime, simSpeed, lag, rawFrameTime) {
 			state.game.time += simTime;
 			if (prismHitSyncCooldown > 0) prismHitSyncCooldown -= rawFrameTime;
-			if (mp.slashSendCooldown > 0) mp.slashSendCooldown -= rawFrameTime;
 
 			const matchElapsed = getMatchElapsedMs();
 			const inCountdown = isInGame() && isOnlineMpMode() && matchElapsed < 0;
 			const centerX = width / 2, centerY = height / 2;
 
-			// Synced 3-2-1 Countdown Overlay for Shared-Screen MP
 			if (inCountdown) {
 				countdownOverlay.classList.add('active');
 				const secLeft = Math.ceil(-matchElapsed / 1000);
@@ -3459,6 +3717,14 @@
 				if (state.game.curseMs > 0)   { state.game.curseMs   = Math.max(0, state.game.curseMs   - rawFrameTime); buffDirty = true; }
 				if (state.game.surgeMs > 0)   { state.game.surgeMs   = Math.max(0, state.game.surgeMs   - rawFrameTime); buffDirty = true; }
 				if (buffDirty) renderBuffHud();
+
+				// Flush final Prism Boss damage the moment prismEndsAt hits
+				if (isOnlineMpMode() && mp.room && mp.room.prismActive && getServerNow() >= mp.room.prismEndsAt) {
+					if (prismFinalFlushedWave !== mp.room.prismWave) {
+						prismFinalFlushedWave = mp.room.prismWave;
+						flushMpSync();
+					}
+				}
 
 				if (isTimedMode()) {
 					state.game.timerSec -= rawFrameTime / 1000;
@@ -3499,9 +3765,10 @@
 				if (isAiMode()) tickAiBots(rawFrameTime);
 			}
 
+			// Uniform Slow-Mo speed in Online MP so shared cubes stay perfectly aligned on every phone
 			if (slowmoRemaining > 0) {
 				slowmoRemaining = Math.max(0, slowmoRemaining - simTime);
-				targetSpeed = pointerIsDown ? 0.08 : 0.3;
+				targetSpeed = isOnlineMpMode() ? 0.3 : (pointerIsDown ? 0.08 : 0.3);
 			} else {
 				targetSpeed = (isMenuVisible() && pointerIsDown) ? 0.025 : 1;
 			}
@@ -3530,15 +3797,9 @@
 			const pointerSpeed = Math.hypot(pointerDelta.x, pointerDelta.y);
 			const pointerSpeedScaled = pointerSpeed * forceMultiplier;
 
-			// Broadcast live blade swipe in Online MP so opponents see your slashes on the shared screen
-			if (isInGame() && isOnlineMpMode() && !inCountdown && !state.game.eliminated && pointerIsDown && pointerSpeed > 26 && mp.slashSendCooldown <= 0 && lastPointer) {
-				mp.slashSendCooldown = 190;
-				mp.pendingSlash = {
-					x1: lastPointer.x - pointerDelta.x * 0.4,
-					y1: lastPointer.y - pointerDelta.y * 0.4,
-					x2: pointerScene.x,
-					y2: pointerScene.y
-				};
+			// Record continuous local polyline trail for live opponent viewing
+			if (pointerIsDown && isInGame() && isOnlineMpMode() && !inCountdown && !state.game.eliminated) {
+				recordLocalTrailSample(pointerScene.x, pointerScene.y);
 			}
 
 			touchPoints.forEach(p => p.life -= simTime);
@@ -3549,6 +3810,7 @@
 				remoteSlashes[i].life -= rawFrameTime;
 				if (remoteSlashes[i].life <= 0) remoteSlashes.splice(i, 1);
 			}
+			tickRemoteRibbons(rawFrameTime);
 
 			// ====================
 			// SPAWNING
@@ -3629,6 +3891,8 @@
 				? baseMinPointerSpeed * 0.45
 				: (state.game.curseMs > 0 ? baseMinPointerSpeed * 1.75 : baseMinPointerSpeed);
 
+			const prismCanHit = !isOnlineMpMode() || !mp.room || getServerNow() < mp.room.prismEndsAt;
+
 			targetLoop:
 			for (let i = targets.length - 1; i >= 0; i--) {
 				const target = targets[i];
@@ -3703,8 +3967,9 @@
 							target.hit = true;
 							const sparkSpeed = 7 + pointerSpeedScaled * 0.125;
 
-							const isEnemyColoredCube = isColoredMode() && target.kind === 'normal' && target.ownerColorName && target.ownerColorName !== mp.myColor;
-							const isEnemySuperCube = isChaosMode() && target.kind === 'super_chaos' && target.ownerColorName && target.ownerColorName !== mp.myColor;
+							// Only bounce colors belonging to currently ALIVE opponents (dead players' colors become free bonus cuts!)
+							const isEnemyColoredCube = isColoredMode() && target.kind === 'normal' && target.ownerColorName && target.ownerColorName !== mp.myColor && isColorOwnedByAlivePlayer(target.ownerColorName);
+							const isEnemySuperCube = isChaosMode() && target.kind === 'super_chaos' && target.ownerColorName && target.ownerColorName !== mp.myColor && isColorOwnedByAlivePlayer(target.ownerColorName);
 
 							if (isEnemyColoredCube || isEnemySuperCube) {
 								const kickX = clamp((pointerDeltaScaled.x || (Math.random() < 0.5 ? -20 : 20)) * 0.65, -24, 24);
@@ -3737,6 +4002,7 @@
 
 							if (pointerSpeedScaled > activeMinSpeed) {
 								if (target.kind === 'prism_boss') {
+									if (!prismCanHit) continue targetLoop;
 									const dmg = state.game.shatterMs > 0 ? 35 : (state.game.curseMs > 0 ? 8 : 16);
 									state.game.prismDmg += dmg;
 									incrementScore(25);
@@ -3744,7 +4010,7 @@
 									target.yD += clamp(pointerDeltaScaled.y * 0.24, -16, 16);
 									sparkBurst(hitX, hitY, 14, sparkSpeed * 1.25);
 									if (isOnlineMpMode() && prismHitSyncCooldown <= 0) {
-										prismHitSyncCooldown = 250;
+										prismHitSyncCooldown = 220;
 										mp.outgoingQueue.push({ type: 'prism_hit', dx: pointerDelta.x, dy: pointerDelta.y });
 										flushMpSync();
 									}
@@ -3774,11 +4040,12 @@
 									sparkBurst(hitX, hitY, 14, sparkSpeed * 1.2);
 									if (isOnlineMpMode() && target.uid) {
 										mp.outgoingQueue.push({ type: 'break', uid: target.uid, countCut: false, dx: pointerDelta.x, dy: pointerDelta.y });
+										mp.outgoingQueue.push({ type: 'surge' });
 										flushMpSync();
 									}
 									targets.splice(i, 1); returnTarget(target);
 									if (!consumeShield('MAGMA SURGE')) {
-										state.game.surgeMs = 6000;
+										state.game.surgeMs = 5500;
 										showToast('MAGMA SURGE! 1.55x GRAVITY!', 1700);
 										renderBuffHud();
 									}
@@ -3842,6 +4109,7 @@
 									sparkBurst(hitX, hitY, 9, sparkSpeed);
 
 									if (isOnlineMpMode() && target.uid) {
+										if (target.kind === 'time_fortified') mp.optimisticGoldUids.add(target.uid);
 										mp.outgoingQueue.push({ type: 'break', uid: target.uid, countCut: true, dx: pointerDelta.x, dy: pointerDelta.y });
 										if (target.wireframe) mp.outgoingQueue.push({ type: 'slowmo' });
 										flushMpSync();
@@ -3943,11 +4211,26 @@
 		}
 
 		// ============================================================================
-		// DRAW (3D SHAPES + LABELS + LIVE OPPONENT SLASHES + BLADE COSMETICS)
+		// DRAW (SHARED ARENA GUIDES + 3D SHAPES + LIVE OPPONENT RIBBONS + BLADES)
 		// ============================================================================
 		function draw(ctx) {
 			ctx.lineJoin = 'bevel';
 			const nowHue = (performance.now() * 0.25) % 360;
+
+			// Subtle shared-arena playfield bounds (helps wide/desktop screens see exact bounce walls)
+			if (isInGame() && isArenaMode()) {
+				ctx.save();
+				ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+				ctx.lineWidth = 2;
+				ctx.setLineDash([10, 12]);
+				ctx.beginPath();
+				ctx.moveTo(-SHARED_ARENA_HALF_W - 22, -SHARED_ARENA_HALF_H);
+				ctx.lineTo(-SHARED_ARENA_HALF_W - 22,  SHARED_ARENA_HALF_H);
+				ctx.moveTo( SHARED_ARENA_HALF_W + 22, -SHARED_ARENA_HALF_H);
+				ctx.lineTo( SHARED_ARENA_HALF_W + 22,  SHARED_ARENA_HALF_H);
+				ctx.stroke();
+				ctx.restore();
+			}
 
 			// Shadows
 			ctx.fillStyle = shadowColor;
@@ -3962,7 +4245,7 @@
 				else ctx.fill();
 			});
 
-			// 3D Polygons (supports both triangles & quads for all 9 shapes)
+			// 3D Polygons (triangles & quads across all 9 shapes)
 			const prismRgb = hslToRgbObj(nowHue);
 			allPolys.forEach(p => {
 				if (!p.wireframe && p.normalCamera.z < 0) return;
@@ -4043,8 +4326,57 @@
 				ctx.stroke();
 			});
 
-			// Remote Players & AI Bot Live Blade Slashes
+			// LIVE OPPONENT CONTINUOUS BLADE RIBBONS (Online MP v5)
 			ctx.lineCap = 'round';
+			mp.remoteRibbonTracks.forEach(track => {
+				const pts = track.points;
+				if (pts.length < 2) return;
+				for (let i = 1; i < pts.length; i++) {
+					const cur = pts[i], prev = pts[i - 1];
+					if (cur.isBreak) continue;
+					const sc = clamp(cur.life / cur.maxLife, 0, 1);
+
+					ctx.save();
+					ctx.globalAlpha = sc * 0.82;
+					ctx.strokeStyle = track.colorHex;
+					ctx.lineWidth = sc * 13;
+					ctx.beginPath();
+					ctx.moveTo(prev.x, prev.y);
+					ctx.lineTo(cur.x, cur.y);
+					ctx.stroke();
+
+					ctx.globalAlpha = sc * 0.95;
+					ctx.strokeStyle = '#ffffff';
+					ctx.lineWidth = sc * 4;
+					ctx.beginPath();
+					ctx.moveTo(prev.x, prev.y);
+					ctx.lineTo(cur.x, cur.y);
+					ctx.stroke();
+					ctx.restore();
+				}
+
+				// Moving player cursor tip & name tag
+				const tip = pts[pts.length - 1];
+				const tipAlpha = clamp(tip.life / tip.maxLife, 0, 1);
+				if (tipAlpha > 0.15) {
+					ctx.save();
+					ctx.globalAlpha = tipAlpha;
+					ctx.fillStyle = track.colorHex;
+					ctx.beginPath();
+					ctx.arc(tip.x, tip.y, 6, 0, TAU);
+					ctx.fill();
+					ctx.font = 'bold 12px monospace';
+					ctx.textAlign = 'center';
+					ctx.lineWidth = 3;
+					ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+					ctx.strokeText(track.from, tip.x, tip.y - 14);
+					ctx.fillStyle = '#ffffff';
+					ctx.fillText(track.from, tip.x, tip.y - 14);
+					ctx.restore();
+				}
+			});
+
+			// Instant Impact Slashes (AI Bots & Hit/Kick Bursts)
 			remoteSlashes.forEach(sl => {
 				const alpha = clamp(sl.life / sl.maxLife, 0, 1);
 				ctx.save();
@@ -4153,6 +4485,7 @@
 		function handleCanvasPointerUp() {
 			if (pointerIsDown) {
 				pointerIsDown = false;
+				finalizeLocalTrail();
 				touchPoints.push({ touchBreak: true, life: touchPointLife });
 				if (isMenuVisible()) renderMenus();
 			}
