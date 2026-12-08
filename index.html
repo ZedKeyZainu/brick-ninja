@@ -45,22 +45,14 @@
 			position: fixed;
 			top: max(12px, env(safe-area-inset-top));
 			left: 14px;
-			font-size: clamp(15px, 4vw, 26px);
+			font-size: clamp(15px, 4vw, 25px);
 			pointer-events: none;
 			user-select: none;
-			text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+			text-shadow: 0 2px 6px rgba(0,0,0,0.55);
 		}
 
-		.cube-count-lbl {
-			font-size: 0.52em;
-			opacity: 0.82;
-		}
-
-		.speed-lbl {
-			font-size: 0.48em;
-			color: #67d7f0;
-			margin-top: 2px;
-		}
+		.cube-count-lbl { font-size: 0.52em; opacity: 0.84; }
+		.speed-lbl { font-size: 0.48em; color: #67d7f0; margin-top: 2px; }
 
 		.timer-lbl {
 			font-size: 1.05em;
@@ -68,7 +60,6 @@
 			margin-top: 2px;
 			display: none;
 		}
-
 		.timer-lbl.danger {
 			color: #ff4466;
 			animation: pulse 0.5s infinite alternate;
@@ -91,11 +82,29 @@
 			display: none;
 			pointer-events: none;
 			z-index: 6;
-			border: 2px solid rgba(255,255,255,0.65);
+			border: 2px solid rgba(255,255,255,0.7);
 			box-shadow: 0 2px 12px rgba(0,0,0,0.45);
 			white-space: nowrap;
 		}
 		.color-banner.active { display: block; }
+
+		.spectate-banner {
+			position: fixed;
+			bottom: max(24px, calc(env(safe-area-inset-bottom) + 14px));
+			left: 50%;
+			transform: translateX(-50%);
+			background: rgba(255, 51, 85, 0.85);
+			border: 1px solid rgba(255, 255, 255, 0.4);
+			color: #fff;
+			padding: 6px 14px;
+			border-radius: 16px;
+			font-size: 11px;
+			display: none;
+			pointer-events: none;
+			z-index: 9;
+			white-space: nowrap;
+		}
+		.spectate-banner.active { display: block; }
 
 		.buff-strip {
 			position: fixed;
@@ -131,14 +140,12 @@
 			cursor: pointer;
 			z-index: 8;
 		}
-
 		.pause-btn > div {
 			position: relative;
 			width: 22px;
 			height: 22px;
-			opacity: 0.8;
+			opacity: 0.82;
 		}
-
 		.pause-btn > div::before,
 		.pause-btn > div::after {
 			content: '';
@@ -158,7 +165,7 @@
 			flex-direction: column;
 			gap: 5px;
 			pointer-events: none;
-			max-width: 178px;
+			max-width: 180px;
 		}
 		.mp-hud.active { display: flex; }
 
@@ -167,7 +174,7 @@
 			align-items: center;
 			justify-content: space-between;
 			gap: 8px;
-			background: rgba(15, 22, 30, 0.76);
+			background: rgba(15, 22, 30, 0.78);
 			border: 1px solid rgba(255,255,255,0.14);
 			border-radius: 6px;
 			padding: 4px 8px;
@@ -199,12 +206,12 @@
 		.chaos-hud.active { display: flex; }
 
 		.chaos-meter-box {
-			background: rgba(12, 16, 24, 0.8);
+			background: rgba(12, 16, 24, 0.82);
 			border: 1px solid rgba(255,255,255,0.18);
 			border-radius: 8px;
 			padding: 6px 10px;
 			font-size: 11px;
-			min-width: 185px;
+			min-width: 190px;
 		}
 		.chaos-bar-track {
 			width: 100%;
@@ -264,7 +271,7 @@
 			top: 23%;
 			left: 50%;
 			transform: translate(-50%, -50%) scale(0.9);
-			background: rgba(10, 16, 24, 0.88);
+			background: rgba(10, 16, 24, 0.9);
 			border: 1px solid rgba(255,255,255,0.25);
 			padding: 8px 16px;
 			border-radius: 10px;
@@ -272,7 +279,7 @@
 			color: #fff;
 			opacity: 0;
 			pointer-events: none;
-			transition: opacity 0.22s, transform 0.22s;
+			transition: opacity 0.2s, transform 0.2s;
 			z-index: 20;
 			text-align: center;
 			max-width: 88vw;
@@ -476,11 +483,7 @@
 		}
 		.blade-card.selected { border-color: #67d7f0; background: rgba(103,215,240,0.14); }
 		.blade-card.locked { opacity: 0.5; }
-		.blade-swatch {
-			height: 8px;
-			border-radius: 4px;
-			margin: 6px 0;
-		}
+		.blade-swatch { height: 8px; border-radius: 4px; margin: 6px 0; }
 
 		.list-box {
 			width: 100%;
@@ -519,11 +522,7 @@
 			border-radius: 8px;
 		}
 
-		.credits {
-			margin-top: 8px;
-			font-size: 11px;
-			opacity: 0.65;
-		}
+		.credits { margin-top: 8px; font-size: 11px; opacity: 0.65; }
 		a { color: #aaddff; }
 
 		@media (min-width: 1025px) {
@@ -535,8 +534,9 @@
 	<canvas id="c"></canvas>
 
 	<div class="toast" id="toast"></div>
-	<div class="color-banner" id="colorBanner">SLICE RED ONLY</div>
-	<div class="prism-banner" id="prismBanner">PRISM CHAOS! DEAL MAX DAMAGE!</div>
+	<div class="color-banner" id="colorBanner">YOUR COLOR: RED</div>
+	<div class="prism-banner" id="prismBanner">PRISM BOSS! DEAL MAX DAMAGE!</div>
+	<div class="spectate-banner" id="spectateBanner">ELIMINATED — SPECTATING MATCH</div>
 
 	<div class="hud">
 		<div class="hud__score">
@@ -572,7 +572,7 @@
 			<h1>BRICK NINJA</h1>
 			<div class="online-badge" id="userBadge">Guest • Offline</div>
 			<button type="button" class="primary open-play-btn">SOLO MODES</button>
-			<button type="button" class="ai-btn open-ai-btn">VS AI ARENA (OFFLINE)</button>
+			<button type="button" class="ai-btn open-ai-btn">VS AI ARENA (SHARED)</button>
 			<button type="button" class="primary open-mp-btn">ONLINE MULTIPLAYER</button>
 			<div class="btn-row" style="max-width:265px; margin-top:4px;">
 				<button type="button" class="small-btn open-blades-btn" style="flex:1;">BLADES</button>
@@ -590,23 +590,23 @@
 				<button type="button" class="primary play-unlimited-btn" style="width:100%;">UNLIMITED (SURVIVAL)</button>
 				<button type="button" class="play-casual-btn" style="width:100%;">CASUAL (ZEN)</button>
 				<div class="legend-box">
-					<b>Speed Scaling:</b> Cubes launch &amp; fall faster the longer you survive (up to 1.85x).<br>
+					<b>Speed Scaling:</b> Cubes launch &amp; fall faster over time (up to 1.85x).<br>
 					<b>Timed:</b> Miss = -5s. Gold Fortified = +30s.<br>
-					<b>Good Cubes:</b> Blue Wireframe (Slow-Mo), Cyan (Shatter 1-Hit), Emerald (Shield), Violet (Frenzy 2x).<br>
-					<b>Bad Cubes (Dodge!):</b> Dark Crimson (Iron Curse), Magma (1.55x Surge).
+					<b>Good Cubes:</b> Blue Wireframe (Slow-Mo), Cyan (Shatter 1-Hit), Emerald (Shield), Violet (2x Frenzy).<br>
+					<b>Bad Cubes (Dodge!):</b> Crimson (Iron Curse), Magma (1.55x Surge).
 				</div>
 				<button type="button" class="small-btn back-main-btn">BACK</button>
 			</div>
 		</div>
 
-		<!-- VS AI ARENA MENU -->
+		<!-- VS AI SHARED-SCREEN ARENA -->
 		<div class="menu menu--ai">
 			<div class="panel">
-				<h2>VS AI ARENA (OFFLINE)</h2>
+				<h2>VS AI SHARED ARENA</h2>
 				<select id="aiModeSelect">
-					<option value="ai_unlimited">COLORED SURVIVAL — Slice Your Color, Kick Bots</option>
-					<option value="ai_timed">5 MIN TIMED — Outlast Bot Timers</option>
-					<option value="ai_chaos">CHAOS MODE — Super Cubes &amp; Prism Boss</option>
+					<option value="ai_unlimited">COLORED SURVIVAL — Slice Yours, Bounce Bots</option>
+					<option value="ai_timed">5 MIN TIMED — Race Bots for Gold +30s</option>
+					<option value="ai_chaos">CHAOS MODE — Shared Cuts, Supers &amp; Prism Boss</option>
 				</select>
 				<select id="aiCountSelect">
 					<option value="1">1 AI Bot (1v1 Duel)</option>
@@ -616,8 +616,8 @@
 				</select>
 				<button type="button" class="ai-btn" id="startAiBtn" style="width:100%;">START VS AI MATCH</button>
 				<div class="legend-box">
-					<b>Escalating AI:</b> Bots level up every 25s (LVL 1 to LVL 8), getting faster, kicking your color more often, firing Chaos Super Cubes, and hitting harder on Prism Bosses.<br>
-					<b>Tip:</b> In Colored mode, kick bot colors to pressure &amp; knock them out!
+					<b>Same-Screen Bots:</b> Bots physically slash and bounce cubes on your screen! Kick a bot's cube away to make them miss and lose.<br>
+					<b>Escalation:</b> Bots level up every 25s (LVL 1 to LVL 8), getting faster and more aggressive.
 				</div>
 				<button type="button" class="small-btn back-main-btn">BACK</button>
 			</div>
@@ -683,13 +683,13 @@
 		<!-- ONLINE MULTIPLAYER LOBBY -->
 		<div class="menu menu--mp">
 			<div class="panel">
-				<h2>ONLINE MULTIPLAYER (2-5P)</h2>
+				<h2>SHARED-SCREEN MP (2-5P)</h2>
 				<div id="mpSetupBox" style="width:100%; display:flex; flex-direction:column; gap:8px;">
 					<div class="sub-status" id="mpIdentityLbl"></div>
 					<select id="mpModeSelect">
-						<option value="mp_unlimited">MP COLORED — Slice Your Color, Kick Others</option>
-						<option value="mp_timed">MP TIMED — 5 Min Last Timer Standing</option>
-						<option value="mp_chaos">MP CHAOS — Super Cubes &amp; Prism Boss</option>
+						<option value="mp_unlimited">MP COLORED — Slice Yours, Bounce Others</option>
+						<option value="mp_timed">MP TIMED — Shared Arena 5 Min Timer</option>
+						<option value="mp_chaos">MP CHAOS — Shared Cuts, Supers &amp; Prism Boss</option>
 					</select>
 					<button type="button" class="primary" id="mpCreateBtn" style="width:100%;">CREATE ROOM</button>
 					<div style="display:flex; gap:6px; width:100%;">
@@ -697,9 +697,9 @@
 						<button type="button" class="small-btn primary" id="mpJoinBtn">JOIN</button>
 					</div>
 					<div class="legend-box">
-						<b>Colored:</b> Slice YOUR color only. Hit other colors to kick them at opponents. Miss yours = OUT.<br>
-						<b>Timed:</b> Keep your 5m timer alive (+30s gold, -5s miss).<br>
-						<b>Chaos:</b> Slice any color. 50 cuts → send Super Cube (then 100). Every 100 room cuts spawns a Prism Boss — lowest damage loses!
+						<b>Shared Screen:</b> Every player sees the exact same cubes! Bounce an opponent's cube mid-air to knock it out of their path.<br>
+						<b>Colored:</b> Cut YOUR color only; bounce others.<br>
+						<b>Chaos:</b> Cut any color! 50 cuts (then 100) launches a Super Cube for a target. Every 100 room cuts spawns the shared Prism Boss — lowest damage loses!
 					</div>
 					<div class="msg-error" id="mpMsg"></div>
 				</div>
@@ -801,18 +801,21 @@
 			{ id: 'prism',   name: 'Prism Master',  unlockCubes: 1000, trail: 'PRISM',                  core: '#ffffff', spark: 'PRISM',                  swatch: 'linear-gradient(90deg,#ff3355,#ffd93d,#38d6ff,#ff5cd6)' }
 		];
 
-		// Progressive speed & spawn curve
-		const getDifficultySpeed = () => {
+		// Normalized shared-screen virtual arena bounds (identical coordinates on phones & desktops)
+		const SHARED_ARENA_HALF_W = 225;
+		const SHARED_ARENA_HALF_H = 470;
+
+		const getDifficultySpeed = (elapsedOverride = null) => {
 			if (!isInGame()) return 1;
-			const timeRamp = state.game.elapsedMs / 150000; // +0.40x per minute
-			const cutRamp = state.game.cubeCount * 0.004;
+			const ms = elapsedOverride !== null ? elapsedOverride : getMatchElapsedMs();
+			const timeRamp = ms / 150000;
+			const cutRamp = isOnlineMpMode() ? 0 : (state.game.cubeCount * 0.0038);
 			return clamp(1 + timeRamp + cutRamp, 1, 1.85);
 		};
 
-		const getSpawnDelay = () => {
+		const getSoloSpawnDelay = () => {
 			const spd = getDifficultySpeed();
-			const base = 1320 - state.game.cubeCount * 3.8 - (spd - 1) * 420;
-			return Math.max(base, 420);
+			return Math.max(1320 - state.game.cubeCount * 3.8 - (spd - 1) * 420, 420);
 		};
 
 		const slowmoThreshold = 6;
@@ -822,7 +825,7 @@
 		let pointerIsDown = false;
 		let pointerScreen = { x: 0, y: 0 };
 		let pointerScene = { x: 0, y: 0 };
-		const baseMinPointerSpeed = 58;
+		const baseMinPointerSpeed = 56;
 		const hitDampening = 0.1;
 		const backboardZ = -400;
 		const shadowColor = '#262e36';
@@ -833,8 +836,9 @@
 		const touchTrailThickness = 8;
 		const touchPointLife = 125;
 		const touchPoints = [];
+		const remoteSlashes = [];
 		const targetRadius = 40;
-		const targetHitRadius = 52;
+		const targetHitRadius = 54;
 		const fragRadius = targetRadius / 3;
 
 		const canvas = document.querySelector('#c');
@@ -941,7 +945,6 @@
 			menus: { active: MENU_MAIN }
 		};
 
-		// Shared arena state (works for both Online MP and VS AI)
 		const mp = {
 			room: null,
 			myColor: 'RED',
@@ -949,22 +952,29 @@
 			inMatch: false,
 			starting: false,
 			reqSeq: 0,
-			pollTimer: null,
+			pollTimeout: null,
 			inFlight: false,
+			flushRequested: false,
 			lastEventId: 0,
+			serverOffsetMs: 0,
 			outgoingQueue: [],
+			arenaSeed: 12345,
+			arenaColors: ['RED', 'BLUE'],
+			sharedSpawnIndex: 0,
+			nextSharedSpawnMs: 700,
+			consumedUids: new Set(),
+			pendingDrops: [],
 			pendingSuperSpawns: [],
-			pendingKickSpawns: 0,
-			pendingPrismSpawn: false
+			pendingPrismSpawn: false,
+			localSuperSeq: 1
 		};
 
-		// Offline AI simulation state
 		const ai = {
 			botCount: 2,
 			level: 1,
-			tickAccumMs: 0,
 			prismTimerMs: 0,
-			bots: [] // { id, username, color, alive, score, cuts, timer, prismDmg, chaosCuts, chaosThreshold, pressure }
+			prismWave: 0,
+			bots: []
 		};
 
 		const isInGame       = () => !state.menus.active;
@@ -978,41 +988,40 @@
 		const isChaosMode    = () => state.game.mode === GAME_MODE_MP_CHAOS || state.game.mode === GAME_MODE_AI_CHAOS;
 		const isPaused       = () => state.menus.active === MENU_PAUSE;
 
+		function getMatchElapsedMs() {
+			if (isOnlineMpMode() && mp.room && mp.room.startedAt > 0) {
+				return Math.max(0, (Date.now() + mp.serverOffsetMs) - mp.room.startedAt);
+			}
+			return state.game.elapsedMs;
+		}
+
 		function getActiveBlade() {
 			return BLADES.find(b => b.id === profile.bladeId) || BLADES[0];
 		}
 
-		let seededRandFn = Math.random;
-		function setPrngSeed(seed) {
-			let a = seed >>> 0;
-			seededRandFn = function() {
-				a |= 0; a = (a + 0x6D2B79F5) | 0;
-				let t = Math.imul(a ^ (a >>> 15), 1 | a);
-				t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-				return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-			};
+		function hashFloat(seed, index, salt) {
+			let h = (seed ^ Math.imul((index + 1) | 0, 0x9E3779B1) ^ Math.imul((salt + 1) | 0, 0x85EBCA6B)) >>> 0;
+			h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B) >>> 0;
+			h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35) >>> 0;
+			return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 		}
-		function resetPrng() { seededRandFn = Math.random; }
 
 		// ============================================================================
 		// UTILS
 		// ============================================================================
 		const $ = selector => document.querySelector(selector);
 		const handleClick = (el, fn) => el && el.addEventListener('click', fn);
-
 		const formatNumber = num => Math.floor(num).toLocaleString();
 		const formatTimer = sec => {
 			const s = Math.max(0, Math.ceil(sec));
-			const m = Math.floor(s / 60);
-			const r = s % 60;
-			return `${m}:${String(r).padStart(2, '0')}`;
+			return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 		};
 
 		const TAU = Math.PI * 2;
 		const clamp = (num, min, max) => Math.min(Math.max(num, min), max);
 		const lerp = (a, b, mix) => (b - a) * mix + a;
-		const random = (min, max) => seededRandFn() * (max - min) + min;
-		const pickOne = arr => arr[(seededRandFn() * arr.length) | 0];
+		const random = (min, max) => Math.random() * (max - min) + min;
+		const pickOne = arr => arr[(Math.random() * arr.length) | 0];
 
 		const colorToHex = color => '#' +
 			(color.r | 0).toString(16).padStart(2, '0') +
@@ -1042,7 +1051,7 @@
 		}
 
 		let toastTimeout = null;
-		function showToast(msg, ms = 1900) {
+		function showToast(msg, ms = 1800) {
 			const el = $('#toast');
 			el.textContent = msg;
 			el.classList.add('show');
@@ -1052,6 +1061,23 @@
 
 		function escapeHtml(s) {
 			return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+		}
+
+		function addRemoteSlash(x, y, dx, dy, colorHex, label = '') {
+			const mag = Math.hypot(dx, dy) || 1;
+			const len = 78;
+			const ux = (dx / mag) * len;
+			const uy = (dy / mag) * len;
+			remoteSlashes.push({
+				x1: x - ux * 0.55,
+				y1: y - uy * 0.55,
+				x2: x + ux * 0.55,
+				y2: y + uy * 0.55,
+				color: colorHex || '#ffffff',
+				label,
+				life: 320,
+				maxLife: 320
+			});
 		}
 
 		// ============================================================================
@@ -1156,7 +1182,7 @@
 		const makeSpawner = ({ chance, cooldownPerSpawn, maxSpawns }) => {
 			const cooldown = makeCooldown(cooldownPerSpawn, maxSpawns);
 			return {
-				shouldSpawn: () => seededRandFn() <= chance && cooldown.useIfAble(),
+				shouldSpawn: () => Math.random() <= chance && cooldown.useIfAble(),
 				mutate(opts) {
 					if (opts.chance) chance = opts.chance;
 					cooldown.mutate({ rechargeTime: opts.cooldownPerSpawn, units: opts.maxSpawns });
@@ -1334,6 +1360,13 @@
 				this.rotateXD = this.rotateYD = this.rotateZD = 0;
 				this.scaleX = this.scaleY = this.scaleZ = 1;
 				this.projected.x = this.projected.y = 0;
+				this.uid = null;
+				this.kind = 'normal';
+				this.ownerColorName = null;
+				this.bouncedAt = 0;
+				this.hit = false;
+				this.health = 1;
+				this.maxHealth = 1;
 			}
 			transform() {
 				transformVertices(
@@ -1348,118 +1381,50 @@
 		}
 
 		// ============================================================================
-		// TARGETS & 6 POWER-UPS
+		// TARGETS, POOLING & SHARED-SCREEN SPAWNER
 		// ============================================================================
 		const targets = [];
 		const targetPool = new Map(allColors.map(c => ([c, []])));
 		const targetWireframePool = new Map(allColors.map(c => ([c, []])));
-
-		const getTarget = (() => {
-			const slowmoSpawner  = makeSpawner({ chance: 0.42, cooldownPerSpawn: 11500, maxSpawns: 1 });
-			const strongSpawner  = makeSpawner({ chance: 0.28, cooldownPerSpawn: 11000, maxSpawns: 1 });
-			const shatterSpawner = makeSpawner({ chance: 0.25, cooldownPerSpawn: 15500, maxSpawns: 1 });
-			const shieldSpawner  = makeSpawner({ chance: 0.22, cooldownPerSpawn: 18500, maxSpawns: 1 });
-			const frenzySpawner  = makeSpawner({ chance: 0.24, cooldownPerSpawn: 17000, maxSpawns: 1 });
-			const curseSpawner   = makeSpawner({ chance: 0.22, cooldownPerSpawn: 14500, maxSpawns: 1 });
-			const surgeSpawner   = makeSpawner({ chance: 0.22, cooldownPerSpawn: 15500, maxSpawns: 1 });
-			const timeSpawner    = makeSpawner({ chance: 0.34, cooldownPerSpawn: 13500, maxSpawns: 1 });
-			const spinnerSpawner = makeSpawner({ chance: 0.14, cooldownPerSpawn: 9500,  maxSpawns: 1 });
-			const axisOptions = [['x', 'y'], ['y', 'z'], ['z', 'x']];
-
-			function getTargetOfStyle(color, wireframe) {
-				const pool = wireframe ? targetWireframePool : targetPool;
-				let target = pool.get(color).pop();
-				if (!target) {
-					target = new Entity({ model: SHARED_TARGET_MODEL, color, wireframe });
-					target.color = color;
-					target.wireframe = wireframe;
-				}
-				return target;
-			}
-
-			return function spawnConfiguredTarget(override = null) {
-				let color = pickOne([BLUE, GREEN, ORANGE]);
-				let wireframe = false, health = 1, maxHealth = 3, kind = 'normal', ownerColorName = null, scale = 1;
-
-				if (override) {
-					kind = override.kind; color = override.color; wireframe = !!override.wireframe;
-					health = override.health || 1; maxHealth = health;
-					ownerColorName = override.ownerColorName || null; scale = override.scale || 1;
-				} else {
-					if (isColoredMode()) {
-						const aliveList = getArenaPlayers().filter(p => p.alive);
-						const activeColors = aliveList.map(p => COLOR_BY_NAME[p.color] || RED);
-						// Guarantee steady stream of own color (~45%) + alive opponents
-						if (seededRandFn() < 0.45) {
-							color = COLOR_BY_NAME[mp.myColor] || RED;
-						} else {
-							color = activeColors.length ? pickOne(activeColors) : (COLOR_BY_NAME[mp.myColor] || RED);
-						}
-						ownerColorName = color.name;
-					} else if (isChaosMode()) {
-						color = pickOne([RED, BLUE, GREEN, YELLOW, PINK]);
-						ownerColorName = color.name;
-					}
-
-					const inPlay = isInGame();
-					// Neutral special cubes always clear ownerColorName so Colored Mode never penalizes skipping them
-					if (inPlay && isTimedMode() && timeSpawner.shouldSpawn()) {
-						kind = 'time_fortified'; color = GOLD; health = 3; maxHealth = 3; ownerColorName = null;
-					} else if (inPlay && state.game.cubeCount >= slowmoThreshold && slowmoSpawner.shouldSpawn()) {
-						kind = 'slowmo'; color = BLUE; wireframe = true; ownerColorName = null;
-					} else if (inPlay && state.game.cubeCount >= 5 && shatterSpawner.shouldSpawn()) {
-						kind = 'power_shatter'; color = SHATTER_C; health = 1; ownerColorName = null;
-					} else if (inPlay && state.game.cubeCount >= 7 && state.game.shieldCount < 2 && shieldSpawner.shouldSpawn()) {
-						kind = 'power_shield'; color = SHIELD_C; health = 1; ownerColorName = null;
-					} else if (inPlay && state.game.cubeCount >= 9 && frenzySpawner.shouldSpawn()) {
-						kind = 'power_frenzy'; color = FRENZY_C; health = 1; ownerColorName = null;
-					} else if (inPlay && state.game.cubeCount >= 8 && curseSpawner.shouldSpawn()) {
-						kind = 'power_curse'; color = CURSE_C; health = 1; ownerColorName = null;
-					} else if (inPlay && state.game.cubeCount >= 11 && surgeSpawner.shouldSpawn()) {
-						kind = 'power_surge'; color = SURGE_C; health = 1; ownerColorName = null;
-					} else if (inPlay && !isArenaMode() && state.game.cubeCount >= strongThreshold && strongSpawner.shouldSpawn()) {
-						kind = 'strong'; color = PINK; health = 3; maxHealth = 3; ownerColorName = null;
-					}
-				}
-
-				const target = getTargetOfStyle(color, wireframe);
-				target.hit = false; target.kind = kind; target.ownerColorName = ownerColorName;
-				target.maxHealth = maxHealth; target.health = health;
-				target.scaleX = target.scaleY = target.scaleZ = scale;
-
-				for (let p of target.polys) {
-					p.isPrism = (kind === 'prism_boss');
-					if (kind === 'power_shatter')       { p.strokeWidth = 3; p.strokeColor = '#ffffff'; }
-					else if (kind === 'power_shield')   { p.strokeWidth = 3; p.strokeColor = '#ffd93d'; }
-					else if (kind === 'power_frenzy')   { p.strokeWidth = 3; p.strokeColor = '#ffffff'; }
-					else if (kind === 'power_curse')    { p.strokeWidth = 3; p.strokeColor = '#ff3355'; }
-					else if (kind === 'power_surge')    { p.strokeWidth = 3; p.strokeColor = '#ffae00'; }
-					else if (kind === 'time_fortified') { p.strokeWidth = 3; p.strokeColor = '#fff2a8'; }
-					else if (kind === 'super_chaos')    { p.strokeWidth = 4; p.strokeColor = '#ffffff'; }
-					else if (kind === 'prism_boss')     { p.strokeWidth = 3; p.strokeColor = '#ffffff'; }
-					else if (!wireframe) {
-						p.strokeWidth = Math.max(0, health - 1);
-						p.strokeColor = 'rgb(170,221,255)';
-					}
-				}
-
-				const spdMult = getDifficultySpeed();
-				const spinner = state.game.cubeCount >= spinnerThreshold && isInGame() && spinnerSpawner.shouldSpawn();
-				const spinSpeeds = [(seededRandFn() * 0.1 - 0.05) * spdMult, (seededRandFn() * 0.1 - 0.05) * spdMult];
-				if (spinner) { spinSpeeds[0] = -0.25 * spdMult; spinSpeeds[1] = 0; target.rotateZ = random(0, TAU); }
-				const axes = pickOne(axisOptions);
-				spinSpeeds.forEach((spd, i) => {
-					if (axes[i] === 'x') target.rotateXD = spd;
-					else if (axes[i] === 'y') target.rotateYD = spd;
-					else target.rotateZD = spd;
-				});
-				return target;
-			};
-		})();
+		const AXIS_OPTIONS = [['x', 'y'], ['y', 'z'], ['z', 'x']];
 
 		const NEUTRAL_KINDS = new Set([
 			'slowmo', 'power_shatter', 'power_shield', 'power_frenzy', 'power_curse', 'power_surge', 'prism_boss'
 		]);
+
+		function acquireTarget(color, wireframe) {
+			const pool = wireframe ? targetWireframePool : targetPool;
+			let target = pool.get(color).pop();
+			if (!target) {
+				target = new Entity({ model: SHARED_TARGET_MODEL, color, wireframe });
+				target.color = color;
+				target.wireframe = wireframe;
+			}
+			return target;
+		}
+
+		function applyTargetStyle(target) {
+			const baseHex = colorToHex(target.color);
+			const darkHex = shadeColor(target.color, 0.4);
+			for (let p of target.polys) {
+				p.isPrism = (target.kind === 'prism_boss');
+				p.strokeColorDark = darkHex;
+				if (target.wireframe) {
+					p.strokeWidth = 2; p.strokeColor = baseHex;
+				} else if (target.kind === 'power_shatter')  { p.strokeWidth = 3; p.strokeColor = '#ffffff'; }
+				else if (target.kind === 'power_shield')     { p.strokeWidth = 3; p.strokeColor = '#ffd93d'; }
+				else if (target.kind === 'power_frenzy')     { p.strokeWidth = 3; p.strokeColor = '#ffffff'; }
+				else if (target.kind === 'power_curse')      { p.strokeWidth = 3; p.strokeColor = '#ff3355'; }
+				else if (target.kind === 'power_surge')      { p.strokeWidth = 3; p.strokeColor = '#ffae00'; }
+				else if (target.kind === 'time_fortified')   { p.strokeWidth = 3; p.strokeColor = '#fff2a8'; }
+				else if (target.kind === 'super_chaos')      { p.strokeWidth = 4; p.strokeColor = '#ffffff'; }
+				else if (target.kind === 'prism_boss')       { p.strokeWidth = 3; p.strokeColor = '#ffffff'; }
+				else {
+					p.strokeWidth = Math.max(0, target.health - 1);
+					p.strokeColor = 'rgb(170,221,255)';
+				}
+			}
+		}
 
 		function updateTargetStroke(target) {
 			if (target.wireframe || NEUTRAL_KINDS.has(target.kind)) return;
@@ -1472,6 +1437,165 @@
 			(target.wireframe ? targetWireframePool : targetPool).get(target.color).push(target);
 		};
 		function resetAllTargets() { while (targets.length) returnTarget(targets.pop()); }
+
+		// Solo / Background Menu spawner
+		const spawnSoloTarget = (() => {
+			const slowmoSpawner  = makeSpawner({ chance: 0.42, cooldownPerSpawn: 11500, maxSpawns: 1 });
+			const strongSpawner  = makeSpawner({ chance: 0.28, cooldownPerSpawn: 11000, maxSpawns: 1 });
+			const shatterSpawner = makeSpawner({ chance: 0.25, cooldownPerSpawn: 15500, maxSpawns: 1 });
+			const shieldSpawner  = makeSpawner({ chance: 0.22, cooldownPerSpawn: 18500, maxSpawns: 1 });
+			const frenzySpawner  = makeSpawner({ chance: 0.24, cooldownPerSpawn: 17000, maxSpawns: 1 });
+			const curseSpawner   = makeSpawner({ chance: 0.22, cooldownPerSpawn: 14500, maxSpawns: 1 });
+			const surgeSpawner   = makeSpawner({ chance: 0.22, cooldownPerSpawn: 15500, maxSpawns: 1 });
+			const timeSpawner    = makeSpawner({ chance: 0.34, cooldownPerSpawn: 13500, maxSpawns: 1 });
+			const spinnerSpawner = makeSpawner({ chance: 0.14, cooldownPerSpawn: 9500,  maxSpawns: 1 });
+
+			return function(centerX, centerY) {
+				let color = pickOne([BLUE, GREEN, ORANGE]);
+				let wireframe = false, health = 1, maxHealth = 3, kind = 'normal';
+				const inPlay = isInGame();
+
+				if (inPlay && isTimedMode() && timeSpawner.shouldSpawn()) {
+					kind = 'time_fortified'; color = GOLD; health = 3; maxHealth = 3;
+				} else if (inPlay && state.game.cubeCount >= slowmoThreshold && slowmoSpawner.shouldSpawn()) {
+					kind = 'slowmo'; color = BLUE; wireframe = true;
+				} else if (inPlay && state.game.cubeCount >= 5 && shatterSpawner.shouldSpawn()) {
+					kind = 'power_shatter'; color = SHATTER_C; health = 1;
+				} else if (inPlay && state.game.cubeCount >= 7 && state.game.shieldCount < 2 && shieldSpawner.shouldSpawn()) {
+					kind = 'power_shield'; color = SHIELD_C; health = 1;
+				} else if (inPlay && state.game.cubeCount >= 9 && frenzySpawner.shouldSpawn()) {
+					kind = 'power_frenzy'; color = FRENZY_C; health = 1;
+				} else if (inPlay && state.game.cubeCount >= 8 && curseSpawner.shouldSpawn()) {
+					kind = 'power_curse'; color = CURSE_C; health = 1;
+				} else if (inPlay && state.game.cubeCount >= 11 && surgeSpawner.shouldSpawn()) {
+					kind = 'power_surge'; color = SURGE_C; health = 1;
+				} else if (inPlay && state.game.cubeCount >= strongThreshold && strongSpawner.shouldSpawn()) {
+					kind = 'strong'; color = PINK; health = 3; maxHealth = 3;
+				}
+
+				const target = acquireTarget(color, wireframe);
+				target.uid = 'solo_' + Math.random().toString(36).slice(2, 8);
+				target.kind = kind;
+				target.ownerColorName = null;
+				target.health = health;
+				target.maxHealth = maxHealth;
+				target.scaleX = target.scaleY = target.scaleZ = 1;
+				applyTargetStyle(target);
+
+				const spawnRadius = Math.min(centerX * 0.78, 400);
+				const spdMult = getDifficultySpeed();
+				target.x = Math.random() * spawnRadius * 2 - spawnRadius;
+				target.y = centerY + targetHitRadius * 1.4;
+				target.z = Math.random() * targetRadius * 2 - targetRadius;
+				target.xD = Math.random() * (target.x * -2 / 120);
+				target.yD = -20 - (spdMult - 1) * 2.2;
+
+				const spinSpeeds = [(Math.random() * 0.1 - 0.05) * spdMult, (Math.random() * 0.1 - 0.05) * spdMult];
+				if (inPlay && state.game.cubeCount >= spinnerThreshold && spinnerSpawner.shouldSpawn()) {
+					spinSpeeds[0] = -0.25 * spdMult; spinSpeeds[1] = 0; target.rotateZ = random(0, TAU);
+				}
+				const axes = pickOne(AXIS_OPTIONS);
+				spinSpeeds.forEach((s, i) => {
+					if (axes[i] === 'x') target.rotateXD = s;
+					else if (axes[i] === 'y') target.rotateYD = s;
+					else target.rotateZD = s;
+				});
+				targets.push(target);
+			};
+		})();
+
+		// Deterministic Shared-Screen Spawner (identical coordinates & UIDs across all screens)
+		function spawnSharedCube(idx, spawnTimeMs) {
+			const uid = 'c_' + idx;
+			if (mp.consumedUids.has(uid)) return;
+			if (targets.some(t => t.uid === uid)) return;
+
+			const seed = mp.arenaSeed;
+			const rSpecial = hashFloat(seed, idx, 10);
+			const colorsList = mp.arenaColors.length ? mp.arenaColors : ['RED', 'BLUE'];
+
+			let kind = 'normal';
+			let wireframe = false;
+			let health = 1;
+			let maxHealth = 1;
+			let ownerColorName = null;
+			let color = COLOR_BY_NAME[colorsList[idx % colorsList.length]] || RED;
+
+			if (isColoredMode()) {
+				const colName = colorsList[Math.floor(hashFloat(seed, idx, 11) * colorsList.length)];
+				color = COLOR_BY_NAME[colName] || RED;
+				ownerColorName = color.name;
+			} else if (isChaosMode()) {
+				const colName = PLAYER_COLOR_NAMES[Math.floor(hashFloat(seed, idx, 11) * PLAYER_COLOR_NAMES.length)];
+				color = COLOR_BY_NAME[colName] || RED;
+				ownerColorName = color.name;
+			} else {
+				color = [BLUE, GREEN, ORANGE][Math.floor(hashFloat(seed, idx, 11) * 3)];
+			}
+
+			// Deterministic neutral special cubes
+			if (isTimedMode() && idx > 4 && idx % 11 === 0) {
+				kind = 'time_fortified'; color = GOLD; health = 3; maxHealth = 3; ownerColorName = null;
+			} else if (idx > 6 && idx % 17 === 0) {
+				kind = 'slowmo'; color = BLUE; wireframe = true; ownerColorName = null;
+			} else if (idx > 8 && idx % 23 === 0) {
+				kind = 'power_shatter'; color = SHATTER_C; ownerColorName = null;
+			} else if (idx > 10 && idx % 29 === 0) {
+				kind = 'power_shield'; color = SHIELD_C; ownerColorName = null;
+			} else if (idx > 12 && idx % 31 === 0) {
+				kind = 'power_frenzy'; color = FRENZY_C; ownerColorName = null;
+			} else if (idx > 9 && idx % 19 === 0 && rSpecial < 0.7) {
+				kind = 'power_curse'; color = CURSE_C; ownerColorName = null;
+			} else if (idx > 13 && idx % 26 === 0 && rSpecial < 0.75) {
+				kind = 'power_surge'; color = SURGE_C; ownerColorName = null;
+			}
+
+			const target = acquireTarget(color, wireframe);
+			target.uid = uid;
+			target.kind = kind;
+			target.ownerColorName = ownerColorName;
+			target.health = health;
+			target.maxHealth = maxHealth;
+			target.scaleX = target.scaleY = target.scaleZ = 1;
+			applyTargetStyle(target);
+
+			const spdMult = getDifficultySpeed(spawnTimeMs);
+			target.x = (hashFloat(seed, idx, 1) * 2 - 1) * (SHARED_ARENA_HALF_W - 25);
+			target.y = SHARED_ARENA_HALF_H + targetHitRadius * 1.1;
+			target.z = (hashFloat(seed, idx, 2) * 2 - 1) * 32;
+			target.xD = hashFloat(seed, idx, 3) * (target.x * -2 / 120);
+			target.yD = -20.5 - (spdMult - 1) * 2.0;
+
+			const s1 = (hashFloat(seed, idx, 4) * 0.1 - 0.05) * spdMult;
+			const s2 = (hashFloat(seed, idx, 5) * 0.1 - 0.05) * spdMult;
+			const axes = AXIS_OPTIONS[Math.floor(hashFloat(seed, idx, 6) * AXIS_OPTIONS.length)];
+			if (axes[0] === 'x') target.rotateXD = s1; else if (axes[0] === 'y') target.rotateYD = s1; else target.rotateZD = s1;
+			if (axes[1] === 'x') target.rotateXD = s2; else if (axes[1] === 'y') target.rotateYD = s2; else target.rotateZD = s2;
+
+			targets.push(target);
+		}
+
+		function spawnSharedSuperCube(spec) {
+			if (mp.consumedUids.has(spec.uid) || targets.some(t => t.uid === spec.uid)) return;
+			const col = COLOR_BY_NAME[spec.targetColor] || RED;
+			const t = acquireTarget(col, false);
+			t.uid = spec.uid;
+			t.kind = 'super_chaos';
+			t.ownerColorName = spec.targetColor;
+			t.health = 3 + (spec.power || 1);
+			t.maxHealth = t.health;
+			t.scaleX = t.scaleY = t.scaleZ = 1.32;
+			applyTargetStyle(t);
+
+			t.x = typeof spec.x === 'number' ? spec.x : ((Math.random() * 2 - 1) * 140);
+			t.y = SHARED_ARENA_HALF_H + targetHitRadius;
+			t.z = 0;
+			t.xD = typeof spec.xD === 'number' ? spec.xD : (t.x * -0.014);
+			t.yD = typeof spec.yD === 'number' ? spec.yD : -21.5;
+			t.rotateXD = 0.05;
+			t.rotateYD = 0.07;
+			targets.push(t);
+		}
 
 		// ============================================================================
 		// FRAGMENTS & SPARKS
@@ -1525,29 +1649,30 @@
 		};
 
 		const sparks = [], sparkPool = [];
-		function addSpark(x, y, xD, yD) {
+		function addSpark(x, y, xD, yD, color = null) {
 			const s = sparkPool.pop() || {};
 			s.x = x + xD * 0.5; s.y = y + yD * 0.5;
 			s.xD = xD; s.yD = yD;
+			s.color = color;
 			s.life = Math.random() * 100 + 200; s.maxLife = s.life;
 			sparks.push(s);
 		}
-		function sparkBurst(x, y, count, maxSpeed) {
+		function sparkBurst(x, y, count, maxSpeed, color = null) {
 			const inc = TAU / count;
 			for (let i = 0; i < count; i++) {
 				const a = i * inc + inc * Math.random();
 				const spd = (1 - Math.random() ** 3) * maxSpeed;
-				addSpark(x, y, Math.sin(a) * spd, Math.cos(a) * spd);
+				addSpark(x, y, Math.sin(a) * spd, Math.cos(a) * spd, color);
 			}
 		}
 
 		// ============================================================================
-		// ARENA PLAYERS HELPER (UNIFIES ONLINE MP & OFFLINE VS AI)
+		// ARENA PLAYERS HELPER
 		// ============================================================================
 		function getArenaPlayers() {
 			if (isOnlineMpMode() && mp.room) return Object.values(mp.room.players);
 			if (isAiMode()) {
-				const me = {
+				return [{
 					id: CLIENT_ID,
 					clientId: CLIENT_ID,
 					username: getPlayerName(),
@@ -1558,8 +1683,7 @@
 					timer: Math.ceil(state.game.timerSec),
 					prismDmg: state.game.prismDmg,
 					isMe: true
-				};
-				return [me, ...ai.bots];
+				}, ...ai.bots];
 			}
 			return [];
 		}
@@ -1567,25 +1691,26 @@
 		// ============================================================================
 		// HUD RENDERING
 		// ============================================================================
-		const hudContainerNode = $('.hud');
-		const scoreNode        = $('.score-lbl');
-		const cubeCountNode    = $('.cube-count-lbl');
-		const speedLblNode     = $('#speedLbl');
-		const timerNode        = $('.timer-lbl');
-		const slowmoNode       = $('.slowmo');
-		const slowmoBarNode    = $('.slowmo__bar');
-		const colorBannerNode  = $('#colorBanner');
-		const buffShatterNode  = $('#buffShatter');
-		const buffShieldNode   = $('#buffShield');
-		const buffFrenzyNode   = $('#buffFrenzy');
-		const buffCurseNode    = $('#buffCurse');
-		const buffSurgeNode    = $('#buffSurge');
-		const mpHudNode        = $('#mpHud');
-		const chaosHudNode     = $('#chaosHud');
-		const chaosMeterLbl    = $('#chaosMeterLbl');
-		const chaosBarFill     = $('#chaosBarFill');
-		const chaosTargetsNode = $('#chaosTargets');
-		const prismBannerNode  = $('#prismBanner');
+		const hudContainerNode   = $('.hud');
+		const scoreNode          = $('.score-lbl');
+		const cubeCountNode      = $('.cube-count-lbl');
+		const speedLblNode       = $('#speedLbl');
+		const timerNode          = $('.timer-lbl');
+		const slowmoNode         = $('.slowmo');
+		const slowmoBarNode      = $('.slowmo__bar');
+		const colorBannerNode    = $('#colorBanner');
+		const spectateBannerNode = $('#spectateBanner');
+		const buffShatterNode    = $('#buffShatter');
+		const buffShieldNode     = $('#buffShield');
+		const buffFrenzyNode     = $('#buffFrenzy');
+		const buffCurseNode      = $('#buffCurse');
+		const buffSurgeNode      = $('#buffSurge');
+		const mpHudNode          = $('#mpHud');
+		const chaosHudNode       = $('#chaosHud');
+		const chaosMeterLbl      = $('#chaosMeterLbl');
+		const chaosBarFill       = $('#chaosBarFill');
+		const chaosTargetsNode   = $('#chaosTargets');
+		const prismBannerNode    = $('#prismBanner');
 
 		function renderScoreHud() {
 			if (isCasualGame()) {
@@ -1615,10 +1740,12 @@
 				colorBannerNode.classList.add('active');
 				colorBannerNode.style.background = col.hex;
 				colorBannerNode.style.color = mp.myColor === 'YELLOW' ? '#111' : '#fff';
-				colorBannerNode.textContent = `YOUR COLOR: ${mp.myColor}`;
+				colorBannerNode.textContent = `SLICE ${mp.myColor} • BOUNCE OTHERS`;
 			} else {
 				colorBannerNode.classList.remove('active');
 			}
+
+			spectateBannerNode.classList.toggle('active', isInGame() && isOnlineMpMode() && state.game.eliminated);
 		}
 
 		function renderBuffHud() {
@@ -1639,7 +1766,7 @@
 		}
 
 		function renderChaosHud() {
-			if (!isChaosMode() || !isInGame()) {
+			if (!isChaosMode() || !isInGame() || state.game.eliminated) {
 				chaosHudNode.classList.remove('active');
 				return;
 			}
@@ -1668,7 +1795,7 @@
 						btn.addEventListener('pointerdown', e => e.stopPropagation());
 						btn.addEventListener('click', e => {
 							e.stopPropagation();
-							fireChaosSuper(opp.color, opp.username, opp.id || opp.clientId);
+							fireChaosSuper(opp.color, opp.username);
 						});
 						chaosTargetsNode.appendChild(btn);
 					});
@@ -1679,33 +1806,26 @@
 			}
 		}
 
-		function fireChaosSuper(targetColor, targetName, targetId) {
+		function fireChaosSuper(targetColor, targetName) {
 			if (!state.game.chaosReady) return;
 			const power = state.game.chaosTargetThreshold >= 100 ? 2 : 1;
 			state.game.chaosCuts = 0;
 			state.game.chaosReady = false;
 			state.game.chaosTargetThreshold = 100;
 
+			const uid = 'sup_' + CLIENT_ID.slice(-4) + '_' + (mp.localSuperSeq++);
+			const x = Math.round((Math.random() * 2 - 1) * 140);
+			const xD = +(x * -0.014).toFixed(2);
+			const yD = -21.5;
+
+			mp.pendingSuperSpawns.push({ uid, targetColor, power, x, xD, yD });
+
 			if (isOnlineMpMode()) {
-				mp.outgoingQueue.push({ type: 'super_fruit', targetColor, power });
-				showToast(`SENT SUPER CUBE TO ${targetName}!`);
-			} else if (isAiMode()) {
-				const bot = ai.bots.find(b => b.id === targetId && b.alive);
-				if (bot) {
-					// Stronger super cubes have a higher chance to knock out an AI bot
-					const koChance = clamp(0.42 + power * 0.16 - ai.level * 0.04, 0.18, 0.72);
-					if (Math.random() < koChance) {
-						bot.alive = false;
-						showToast(`SUPER CUBE KNOCKED OUT ${bot.username}!`, 2200);
-						checkAiMatchEnd();
-					} else {
-						bot.pressure += 2.5;
-						showToast(`${bot.username} BARELY SURVIVED YOUR SUPER CUBE!`, 1800);
-					}
-				}
+				mp.outgoingQueue.push({ type: 'super_fruit', uid, targetColor, power, x, xD, yD });
+				flushMpSync();
 			}
+			showToast(`LAUNCHED ${targetColor} SUPER CUBE AT ${targetName}!`);
 			renderChaosHud();
-			renderMpRosterHud();
 		}
 
 		function renderMpRosterHud() {
@@ -1744,25 +1864,28 @@
 		}
 
 		// ============================================================================
-		// OFFLINE VS AI ENGINE (ESCALATING DIFFICULTY)
+		// SHARED-SCREEN OFFLINE VS AI ENGINE
 		// ============================================================================
 		const BOT_NAMES = ['KuroBot', 'KazeAI', 'RaijinBot', 'HanaAI'];
 
 		function startAiMatch() {
-			resetPrng();
 			const mode = $('#aiModeSelect').value;
 			const count = clamp(parseInt($('#aiCountSelect').value, 10) || 2, 1, 4);
 
 			state.game.mode = mode;
 			mp.room = null;
-			mp.myColor = PLAYER_COLOR_NAMES[0]; // Player is RED
+			mp.myColor = PLAYER_COLOR_NAMES[0];
+			mp.arenaSeed = Math.floor(Math.random() * 2147483647);
+			mp.arenaColors = PLAYER_COLOR_NAMES.slice(0, count + 1);
+			mp.sharedSpawnIndex = 0;
+			mp.nextSharedSpawnMs = 600;
+			mp.consumedUids.clear();
+			mp.pendingDrops = [];
 			mp.pendingSuperSpawns = [];
-			mp.pendingKickSpawns = 0;
 			mp.pendingPrismSpawn = false;
 
 			ai.botCount = count;
 			ai.level = 1;
-			ai.tickAccumMs = 0;
 			ai.prismTimerMs = 0;
 			ai.prismWave = 0;
 			ai.bots = [];
@@ -1778,7 +1901,7 @@
 					prismDmg: 0,
 					chaosCuts: 0,
 					chaosThreshold: 50,
-					pressure: 0
+					cooldownMs: 400 + i * 180
 				});
 			}
 
@@ -1786,8 +1909,8 @@
 			resetGame();
 			showToast(
 				isColoredMode()
-					? `VS ${count} AI — SLICE RED ONLY, KICK BOTS!`
-					: (isChaosMode() ? `VS ${count} AI CHAOS — BUILD METER!` : `VS ${count} AI TIMED — OUTLAST BOTS!`),
+					? `SHARED ARENA: SLICE RED • BOUNCE BOTS!`
+					: (isChaosMode() ? `SHARED CHAOS VS ${count} BOTS!` : `SHARED TIMED VS ${count} BOTS!`),
 				2600
 			);
 		}
@@ -1795,14 +1918,24 @@
 		function tickAiBots(rawFrameTime) {
 			if (!isAiMode() || !isInGame()) return;
 
-			// Level up AI every 25 seconds (LVL 1 -> LVL 8)
 			const newLevel = clamp(1 + Math.floor(state.game.elapsedMs / 25000), 1, 8);
 			if (newLevel > ai.level) {
 				ai.level = newLevel;
 				showToast(`AI ESCALATED TO LEVEL ${ai.level}!`, 1700);
 			}
 
-			// Prism Boss countdown in VS AI Chaos
+			if (isTimedMode()) {
+				ai.bots.forEach(bot => {
+					if (!bot.alive) return;
+					bot.timer -= rawFrameTime / 1000;
+					if (bot.timer <= 0) {
+						bot.timer = 0;
+						bot.alive = false;
+						showToast(`${bot.username}'s TIMER RAN OUT!`);
+					}
+				});
+			}
+
 			if (isChaosMode()) {
 				const totalCuts = state.game.cubeCount + ai.bots.reduce((s, b) => s + b.cuts, 0);
 				const wave = Math.floor(totalCuts / 100);
@@ -1812,7 +1945,7 @@
 					state.game.prismDmg = 0;
 					ai.bots.forEach(b => { b.prismDmg = 0; });
 					mp.pendingPrismSpawn = true;
-					showToast('PRISM CHAOS BOSS! DEAL MAX DAMAGE!', 2400);
+					showToast('PRISM BOSS! SLASH FOR MAX DAMAGE!', 2400);
 				}
 
 				if (ai.prismTimerMs > 0) {
@@ -1835,6 +1968,7 @@
 								showToast(`${loser.username} HAD LOWEST PRISM DMG (${loser.prismDmg}) & IS OUT!`, 2400);
 							}
 							checkAiMatchEnd();
+							return;
 						}
 					}
 				} else {
@@ -1842,85 +1976,128 @@
 				}
 			}
 
-			ai.tickAccumMs += rawFrameTime;
-			if (ai.tickAccumMs < 500) return; // Simulate AI every 0.5s
-			const dtSec = ai.tickAccumMs / 1000;
-			ai.tickAccumMs = 0;
-
-			const spd = getDifficultySpeed();
-			// Skill ramps up with AI level (higher accuracy, faster cuts, stronger attacks)
-			const baseAccuracy = clamp(0.84 + ai.level * 0.017, 0.84, 0.975);
+			const nowMs = performance.now();
 
 			ai.bots.forEach(bot => {
 				if (!bot.alive) return;
+				bot.cooldownMs -= rawFrameTime;
+				if (bot.cooldownMs > 0) return;
 
-				// Decay player-applied pressure slowly
-				bot.pressure = Math.max(0, bot.pressure - dtSec * 0.35);
+				const botHex = (COLOR_BY_NAME[bot.color] || BLUE).hex;
+				const baseCd = Math.max(220, 760 - ai.level * 68);
+				bot.cooldownMs = baseCd + Math.random() * 200;
 
-				// Simulated slices in this 0.5s tick
-				const cutChance = clamp((0.36 + ai.level * 0.065) * spd * dtSec, 0.1, 0.95);
-				if (Math.random() < cutChance) {
-					bot.cuts += 1;
-					bot.score += 10 + ai.level * 2;
-					if (isChaosMode()) bot.chaosCuts += 1;
+				const prism = targets.find(t => t.kind === 'prism_boss');
+				if (prism && ai.prismTimerMs > 0 && Math.random() < (0.42 + ai.level * 0.065)) {
+					const dmg = Math.floor(10 + ai.level * 2.5 + Math.random() * 6);
+					bot.prismDmg += dmg;
+					bot.score += 20;
+					const dx = (Math.random() - 0.5) * 40, dy = (Math.random() - 0.5) * 35;
+					prism.xD += clamp(dx * 0.2, -10, 10);
+					prism.yD += clamp(dy * 0.2, -10, 10);
+					addRemoteSlash(prism.projected.x, prism.projected.y, dx || 20, dy || -20, botHex, bot.username);
+					sparkBurst(prism.projected.x, prism.projected.y, 8, 12, botHex);
+					return;
 				}
 
-				// Prism Boss DPS scales with AI level
-				if (isChaosMode() && ai.prismTimerMs > 0) {
-					if (Math.random() < clamp(0.45 + ai.level * 0.07, 0.45, 0.92)) {
-						bot.prismDmg += Math.floor(8 + ai.level * 3.5 + Math.random() * 8);
+				let chosen = null;
+				if (isChaosMode()) {
+					const mySuper = targets.find(t => t.kind === 'super_chaos' && t.ownerColorName === bot.color && t.y < SHARED_ARENA_HALF_H + 20);
+					if (mySuper) {
+						const recentlyBounced = (nowMs - (mySuper.bouncedAt || 0)) < 950;
+						const hitChance = recentlyBounced ? (0.32 + ai.level * 0.05) : (0.68 + ai.level * 0.035);
+						if (Math.random() < hitChance) chosen = { target: mySuper, action: 'cut' };
 					}
 				}
 
-				if (isTimedMode()) {
-					bot.timer -= dtSec;
-					// Bot occasionally breaks Gold +30s cube
-					if (Math.random() < (0.012 + ai.level * 0.0025)) {
-						bot.timer += 30;
+				if (!chosen && isColoredMode()) {
+					const ownCubes = targets
+						.filter(t => t.kind === 'normal' && t.ownerColorName === bot.color && t.y > -SHARED_ARENA_HALF_H * 0.85 && t.y < SHARED_ARENA_HALF_H + 35)
+						.sort((a, b) => b.y - a.y);
+
+					if (ownCubes.length > 0) {
+						const c = ownCubes[0];
+						const recentlyBounced = (nowMs - (c.bouncedAt || 0)) < 1100;
+						const catchChance = recentlyBounced
+							? clamp(0.28 + ai.level * 0.06, 0.28, 0.78)
+							: clamp(0.74 + ai.level * 0.03, 0.74, 0.96);
+						if (Math.random() < catchChance) chosen = { target: c, action: 'cut' };
+					} else if (!state.game.eliminated && Math.random() < (0.18 + ai.level * 0.065)) {
+						const playerCubes = targets.filter(t => t.kind === 'normal' && t.ownerColorName === mp.myColor && t.y < SHARED_ARENA_HALF_H * 0.35 && t.y > -SHARED_ARENA_HALF_H * 0.7);
+						if (playerCubes.length > 0) chosen = { target: pickOne(playerCubes), action: 'bounce' };
 					}
-					// Bot miss check (-5s)
-					const missProb = (1 - baseAccuracy) * (0.32 + (spd - 1) * 0.45) * dtSec;
-					if (Math.random() < missProb) bot.timer = Math.max(0, bot.timer - 5);
-					if (bot.timer <= 0) {
-						bot.timer = 0;
-						bot.alive = false;
-						showToast(`${bot.username}'s TIMER RAN OUT!`);
+				}
+
+				if (!chosen && (isChaosMode() || isTimedMode())) {
+					if (isTimedMode()) {
+						const gold = targets.find(t => t.kind === 'time_fortified' && t.y < SHARED_ARENA_HALF_H + 15);
+						if (gold && Math.random() < (0.5 + ai.level * 0.05)) chosen = { target: gold, action: 'cut' };
 					}
-				} else if (isColoredMode()) {
-					// Bot kicks player's RED color more often at higher levels
-					const kickProb = (0.045 + ai.level * 0.014) * dtSec;
-					if (Math.random() < kickProb && !state.game.eliminated) {
-						mp.pendingKickSpawns++;
-						showToast(`${bot.username} KICKED YOUR RED CUBE!`, 1100);
+					if (!chosen) {
+						const normals = targets
+							.filter(t => t.kind === 'normal' && t.y > -SHARED_ARENA_HALF_H * 0.8 && t.y < SHARED_ARENA_HALF_H + 30)
+							.sort((a, b) => b.y - a.y);
+						if (normals.length > 0 && Math.random() < (0.45 + ai.level * 0.055)) {
+							chosen = { target: normals[0], action: 'cut' };
+						}
 					}
-					// Bot survival check (pressure from player kicking bot's color raises fail odds!)
-					const failProb = ((1 - baseAccuracy) * 0.09 * spd + bot.pressure * 0.045) * dtSec;
-					if (Math.random() < failProb) {
-						bot.alive = false;
-						showToast(`${bot.username} MISSED ${bot.color} & IS OUT!`, 1800);
-					}
-				} else if (isChaosMode()) {
-					// Bot triggers Super Cube when meter fills
-					if (bot.chaosCuts >= bot.chaosThreshold) {
-						bot.chaosCuts = 0;
-						const power = bot.chaosThreshold >= 100 ? 2 : 1;
-						bot.chaosThreshold = 100;
-						const targetsAlive = getArenaPlayers().filter(p => p.alive && (p.id || p.clientId) !== bot.id);
-						if (targetsAlive.length) {
-							// Slight bias toward targeting the player
-							const victim = (!state.game.eliminated && Math.random() < 0.65)
-								? { isMe: true }
-								: pickOne(targetsAlive);
-							if (victim.isMe) {
-								mp.pendingSuperSpawns.push(power);
-								showToast(`WARNING! ${bot.username} SENT A SUPER CUBE!`, 2300);
-							} else {
-								const otherBot = ai.bots.find(b => b.id === victim.id);
-								if (otherBot && Math.random() < 0.35) {
-									otherBot.alive = false;
-									showToast(`${bot.username}'s SUPER CUBE KO'D ${otherBot.username}!`, 2000);
+				}
+
+				if (chosen) {
+					const t = chosen.target;
+					const idx = targets.indexOf(t);
+					if (idx === -1) return;
+
+					const dirX = (Math.random() < 0.5 ? -1 : 1) * (14 + Math.random() * 14);
+					const dirY = -12 - Math.random() * 10;
+
+					if (chosen.action === 'bounce') {
+						t.xD = dirX * 0.75;
+						t.yD = -15 - Math.random() * 5;
+						t.rotateXD += 0.22; t.rotateYD += 0.22;
+						t.bouncedAt = nowMs;
+						addRemoteSlash(t.projected.x, t.projected.y, dirX, dirY, botHex, `${bot.username} KICK!`);
+						sparkBurst(t.projected.x, t.projected.y, 10, 14, botHex);
+						showToast(`${bot.username} BOUNCED YOUR ${mp.myColor}!`, 950);
+					} else {
+						t.health -= 1;
+						addRemoteSlash(t.projected.x, t.projected.y, dirX, dirY, botHex, bot.username);
+						sparkBurst(t.projected.x, t.projected.y, 9, 13, botHex);
+						if (t.health <= 0) {
+							bot.cuts += 1;
+							bot.score += (t.kind === 'time_fortified' ? 50 : 10);
+							if (t.kind === 'time_fortified') {
+								bot.timer += 30;
+								showToast(`${bot.username} STOLE +30s!`, 1100);
+							}
+							if (isChaosMode()) {
+								bot.chaosCuts += 1;
+								if (bot.chaosCuts >= bot.chaosThreshold) {
+									bot.chaosCuts = 0;
+									const pwr = bot.chaosThreshold >= 100 ? 2 : 1;
+									bot.chaosThreshold = 100;
+									const opps = getArenaPlayers().filter(pl => pl.alive && (pl.id || pl.clientId) !== bot.id);
+									if (opps.length) {
+										const victim = (!state.game.eliminated && Math.random() < 0.65)
+											? { color: mp.myColor, username: getPlayerName() }
+											: pickOne(opps);
+										mp.pendingSuperSpawns.push({
+											uid: 'aisup_' + (mp.localSuperSeq++),
+											targetColor: victim.color,
+											power: pwr
+										});
+										showToast(`${bot.username} LAUNCHED ${victim.color} SUPER CUBE!`, 2100);
+									}
 								}
 							}
+							if (t.uid) mp.consumedUids.add(t.uid);
+							createBurst(t, 1.15);
+							targets.splice(idx, 1);
+							returnTarget(t);
+						} else {
+							t.xD += dirX * 0.15;
+							t.yD = Math.min(t.yD, -8);
+							updateTargetStroke(t);
 						}
 					}
 				}
@@ -1945,13 +2122,14 @@
 			handleCanvasPointerUp();
 			prismBannerNode.classList.remove('active');
 			colorBannerNode.classList.remove('active');
+			spectateBannerNode.classList.remove('active');
 			mpHudNode.classList.remove('active');
 			chaosHudNode.classList.remove('active');
 			saveProfile();
 
 			$('#resultTitle').textContent = playerWon ? 'VICTORY!' : 'DEFEATED';
 			$('#resultSub').textContent = playerWon
-				? `Cleared ${ai.botCount} AI Bot${ai.botCount > 1 ? 's' : ''} (Peak AI LVL ${ai.level})`
+				? `Beat ${ai.botCount} AI Bot${ai.botCount > 1 ? 's' : ''} (Peak AI LVL ${ai.level})`
 				: `Winner: ${winnerName} (AI LVL ${ai.level})`;
 			$('.final-score-lbl').textContent = formatNumber(state.game.score);
 			$('.high-score-lbl').textContent = `Cubes: ${state.game.cubeCount} • Peak Speed: ${getDifficultySpeed().toFixed(2)}x`;
@@ -1983,6 +2161,7 @@
 			if (isMenuVisible()) {
 				colorBannerNode.classList.remove('active');
 				prismBannerNode.classList.remove('active');
+				spectateBannerNode.classList.remove('active');
 			}
 			menuContainerNode.classList.toggle('has-active', isMenuVisible());
 			menuContainerNode.classList.toggle('interactive-mode', isMenuVisible() && pointerIsDown);
@@ -2017,7 +2196,6 @@
 			});
 		}
 
-		// Auth Menu
 		let authMode = 'signup';
 		function renderAuthMenu() {
 			if (profile.username) {
@@ -2148,7 +2326,7 @@
 		});
 
 		// ============================================================================
-		// ONLINE MULTIPLAYER CLIENT (RACE-SAFE)
+		// SHARED-SCREEN ONLINE MULTIPLAYER CLIENT (ADAPTIVE LOW-LAG SYNC)
 		// ============================================================================
 		function getPlayerName() {
 			if (profile.username) return profile.username;
@@ -2168,7 +2346,7 @@
 			$('#mpRoomBox').style.display = 'flex';
 			$('#mpBackBtn').style.display = 'none';
 			$('#mpRoomCodeLbl').textContent = mp.room.code;
-			$('#mpRoomModeLbl').textContent = mp.room.mode.replace('mp_', 'MULTIPLAYER ').toUpperCase();
+			$('#mpRoomModeLbl').textContent = mp.room.mode.replace('mp_', 'SHARED MP ').toUpperCase();
 
 			const players = Object.values(mp.room.players);
 			$('#mpPlayersList').innerHTML = players.map(p => {
@@ -2190,27 +2368,36 @@
 				: `Waiting for ${mp.room.host} to start...`;
 		}
 
-		function startMpPolling() {
+		function scheduleMpPoll(delayMs = 240) {
 			stopMpPolling();
-			mp.pollTimer = setInterval(pollMpRoom, 900);
+			if (!mp.room) return;
+			mp.pollTimeout = setTimeout(pollMpRoom, delayMs);
 		}
 		function stopMpPolling() {
-			if (mp.pollTimer) { clearInterval(mp.pollTimer); mp.pollTimer = null; }
+			if (mp.pollTimeout) { clearTimeout(mp.pollTimeout); mp.pollTimeout = null; }
+		}
+		function flushMpSync() {
+			if (!mp.room || !mp.inMatch) return;
+			if (mp.inFlight) { mp.flushRequested = true; return; }
+			scheduleMpPoll(40);
 		}
 
 		async function pollMpRoom() {
 			if (!mp.room || mp.inFlight || mp.starting) return;
 			mp.inFlight = true;
+			mp.flushRequested = false;
 			const seq = ++mp.reqSeq;
+			const reqSentAt = Date.now();
 
 			const activeInMatch = mp.inMatch && isInGame() && isOnlineMpMode() && mp.matchId > 0;
-			const outgoing = activeInMatch ? mp.outgoingQueue.splice(0, mp.outgoingQueue.length) : [];
+			const outgoing = activeInMatch ? mp.outgoingQueue.splice(0, 12) : [];
 
 			const payload = {
 				action: 'mp_sync',
 				code: mp.room.code,
 				clientId: CLIENT_ID,
 				username: getPlayerName(),
+				sinceEventId: mp.lastEventId,
 				inMatch: activeInMatch,
 				matchId: mp.matchId
 			};
@@ -2226,12 +2413,26 @@
 			const res = await apiCall(payload);
 			mp.inFlight = false;
 
-			// Ignore stale responses if a newer start/leave happened while in flight
-			if (seq !== mp.reqSeq || !mp.room || !res.ok || !res.room) return;
+			if (seq !== mp.reqSeq || !mp.room) return;
 
-			const prevStatus = mp.room.status;
-			// Never let an older 'waiting' response overwrite an already started match
-			if (mp.inMatch && res.room.status === 'waiting') return;
+			if (!res.ok || !res.room) {
+				if (outgoing.length) mp.outgoingQueue.unshift(...outgoing);
+				scheduleMpPoll(res.retry ? 250 : 600);
+				return;
+			}
+
+			if (res.serverTime) {
+				const rtt = Date.now() - reqSentAt;
+				const estimatedOffset = res.serverTime - (Date.now() - rtt * 0.5);
+				mp.serverOffsetMs = mp.serverOffsetMs === 0
+					? estimatedOffset
+					: (mp.serverOffsetMs * 0.7 + estimatedOffset * 0.3);
+			}
+
+			if (mp.inMatch && res.room.status === 'waiting') {
+				scheduleMpPoll(240);
+				return;
+			}
 
 			mp.room = res.room;
 			const me = mp.room.players[CLIENT_ID];
@@ -2239,23 +2440,35 @@
 
 			if (mp.room.status === 'waiting') {
 				renderMpLobby();
+				scheduleMpPoll(700);
 			} else if (mp.room.status === 'playing') {
 				if (!mp.inMatch || mp.matchId !== mp.room.matchId) {
 					launchMpMatch(mp.room);
 				}
 				processRoomEvents(mp.room.events || []);
+
+				if (mp.room.slowmoUntil && (Date.now() + mp.serverOffsetMs) < mp.room.slowmoUntil) {
+					slowmoRemaining = Math.max(slowmoRemaining, mp.room.slowmoUntil - (Date.now() + mp.serverOffsetMs));
+				}
+
 				if (mp.room.prismActive) {
+					const remSec = Math.max(0, (mp.room.prismEndsAt - (Date.now() + mp.serverOffsetMs)) / 1000);
 					prismBannerNode.classList.add('active');
-					prismBannerNode.textContent = `PRISM BOSS! YOUR DMG: ${state.game.prismDmg}`;
+					prismBannerNode.textContent = remSec > 0
+						? `PRISM BOSS ${remSec.toFixed(1)}s • YOUR DMG: ${state.game.prismDmg}`
+						: `RESOLVING PRISM BOSS...`;
 				} else {
 					prismBannerNode.classList.remove('active');
 				}
+
 				if (me && !me.alive && !state.game.eliminated) {
 					state.game.eliminated = true;
 					showToast('YOU WERE ELIMINATED!');
+					renderScoreHud();
 				}
 				renderMpRosterHud();
 				renderChaosHud();
+				scheduleMpPoll(mp.flushRequested || mp.outgoingQueue.length ? 80 : 240);
 			} else if (mp.room.status === 'finished') {
 				stopMpPolling();
 				mp.inMatch = false;
@@ -2268,17 +2481,59 @@
 			events.forEach(ev => {
 				if (ev.id <= mp.lastEventId) return;
 				mp.lastEventId = ev.id;
+				const fromHex = (COLOR_BY_NAME[ev.fromColor] || BLUE).hex;
 
-				if (ev.type === 'kick' && ev.targetColor === mp.myColor && ev.fromId !== CLIENT_ID) {
-					mp.pendingKickSpawns++;
-					showToast(`${ev.from} KICKED YOUR ${mp.myColor}!`, 1200);
-				} else if (ev.type === 'super_fruit' && ev.targetColor === mp.myColor) {
-					mp.pendingSuperSpawns.push(ev.power || 1);
-					showToast(`WARNING! ${ev.from} SENT A SUPER CUBE!`, 2400);
+				if (ev.type === 'bounce' && ev.fromId !== CLIENT_ID && ev.uid) {
+					const t = targets.find(item => item.uid === ev.uid);
+					if (t) {
+						if (typeof ev.x === 'number') t.x = lerp(t.x, ev.x, 0.72);
+						if (typeof ev.y === 'number') t.y = lerp(t.y, ev.y, 0.72);
+						if (typeof ev.xD === 'number') t.xD = ev.xD;
+						if (typeof ev.yD === 'number') t.yD = ev.yD;
+						if (typeof ev.health === 'number') { t.health = Math.min(t.health, ev.health); updateTargetStroke(t); }
+						t.rotateXD += 0.22; t.rotateYD += 0.22;
+						t.bouncedAt = performance.now();
+						t.transform(); t.project();
+						addRemoteSlash(t.projected.x, t.projected.y, ev.dx || 24, ev.dy || -18, fromHex, `${ev.from} KICK!`);
+						sparkBurst(t.projected.x, t.projected.y, 12, 15, fromHex);
+						if (t.ownerColorName === mp.myColor) {
+							showToast(`${ev.from} BOUNCED YOUR ${mp.myColor}!`, 950);
+						}
+					}
+				} else if (ev.type === 'break' && ev.fromId !== CLIENT_ID && ev.uid) {
+					mp.consumedUids.add(ev.uid);
+					mp.pendingDrops = mp.pendingDrops.filter(d => d.uid !== ev.uid);
+					const idx = targets.findIndex(item => item.uid === ev.uid);
+					if (idx !== -1) {
+						const t = targets[idx];
+						addRemoteSlash(t.projected.x, t.projected.y, ev.dx || 28, ev.dy || -22, fromHex, ev.from);
+						sparkBurst(t.projected.x, t.projected.y, 10, 14, fromHex);
+						createBurst(t, 1.15);
+						targets.splice(idx, 1);
+						returnTarget(t);
+					}
+				} else if (ev.type === 'prism_hit' && ev.fromId !== CLIENT_ID) {
+					const prism = targets.find(item => item.kind === 'prism_boss');
+					if (prism) {
+						addRemoteSlash(prism.projected.x, prism.projected.y, ev.dx || 25, ev.dy || -20, fromHex, ev.from);
+						sparkBurst(prism.projected.x, prism.projected.y, 8, 13, fromHex);
+					}
+				} else if (ev.type === 'super_fruit' && ev.fromId !== CLIENT_ID) {
+					mp.pendingSuperSpawns.push({
+						uid: ev.uid || ('sup_' + ev.id),
+						targetColor: ev.targetColor,
+						power: ev.power || 1,
+						x: ev.x, xD: ev.xD, yD: ev.yD
+					});
+					if (ev.targetColor === mp.myColor) {
+						showToast(`WARNING! ${ev.from} SENT YOUR ${mp.myColor} SUPER CUBE!`, 2500);
+					} else {
+						showToast(`${ev.from} LAUNCHED ${ev.targetColor} SUPER CUBE!`, 1600);
+					}
 				} else if (ev.type === 'prism_spawn') {
 					state.game.prismDmg = 0;
 					mp.pendingPrismSpawn = true;
-					showToast('PRISM CHAOS BOSS! SLICE FOR MAX DAMAGE!', 2500);
+					showToast('PRISM BOSS! SLASH FOR MAX DAMAGE!', 2500);
 				} else if (ev.type === 'prism_loser') {
 					showToast(`${ev.from} had lowest Prism DMG (${ev.dmg}) & is OUT!`, 2600);
 				} else if (ev.type === 'eliminated' && ev.fromId !== CLIENT_ID) {
@@ -2293,29 +2548,36 @@
 			mp.inMatch = true;
 			mp.lastEventId = 0;
 			mp.outgoingQueue = [];
+			mp.arenaSeed = room.seed;
+			mp.arenaColors = Array.isArray(room.playerColors) && room.playerColors.length
+				? room.playerColors
+				: Object.values(room.players).map(p => p.color);
+			mp.sharedSpawnIndex = 0;
+			mp.nextSharedSpawnMs = 700;
+			mp.consumedUids.clear();
+			mp.pendingDrops = [];
 			mp.pendingSuperSpawns = [];
-			mp.pendingKickSpawns = 0;
 			mp.pendingPrismSpawn = false;
+
 			const me = room.players[CLIENT_ID];
 			if (me) mp.myColor = me.color;
 
-			setPrngSeed(room.seed);
 			setActiveMenu(null);
 			resetGame();
 			showToast(
 				isColoredMode()
-					? `SLICE ${mp.myColor} ONLY — KICK OTHERS!`
-					: (isChaosMode() ? 'CHAOS MODE — SLICE EVERYTHING!' : '5 MIN TIMED — SURVIVE!'),
+					? `SHARED ARENA: SLICE ${mp.myColor} • BOUNCE OTHERS!`
+					: (isChaosMode() ? 'SHARED CHAOS — SLICE EVERYTHING!' : 'SHARED 5 MIN TIMED!'),
 				2600
 			);
 		}
 
 		function finishMpMatch(room) {
 			handleCanvasPointerUp();
-			resetPrng();
+			saveProfile();
 			const won = room.winnerId === CLIENT_ID;
 			$('#resultTitle').textContent = won ? 'VICTORY!' : 'MATCH OVER';
-			$('#resultSub').textContent = won ? 'You Won The Room!' : `Winner: ${room.winner}`;
+			$('#resultSub').textContent = won ? 'You Won The Shared Arena!' : `Winner: ${room.winner}`;
 			$('.final-score-lbl').textContent = formatNumber(state.game.score);
 			$('.high-score-lbl').textContent = `${room.winReason} • Cubes: ${state.game.cubeCount}`;
 			mp.room = null;
@@ -2324,23 +2586,24 @@
 			mpHudNode.classList.remove('active');
 			chaosHudNode.classList.remove('active');
 			colorBannerNode.classList.remove('active');
+			spectateBannerNode.classList.remove('active');
 			setActiveMenu(MENU_SCORE);
 		}
 
 		handleClick($('#mpCreateBtn'), async () => {
 			$('#mpMsg').textContent = 'Creating room...';
 			state.game.eliminated = false;
-			mp.inMatch = false;
-			mp.matchId = 0;
+			mp.inMatch = false; mp.matchId = 0; mp.lastEventId = 0;
 			const res = await apiCall({
 				action: 'mp_create', clientId: CLIENT_ID, username: getPlayerName(), mode: $('#mpModeSelect').value
 			});
 			if (!res.ok) { $('#mpMsg').textContent = res.error; return; }
 			$('#mpMsg').textContent = '';
+			if (res.serverTime) mp.serverOffsetMs = res.serverTime - Date.now();
 			mp.room = res.room;
 			mp.myColor = res.room.players[CLIENT_ID].color;
 			renderMpLobby();
-			startMpPolling();
+			scheduleMpPoll(700);
 		});
 
 		handleClick($('#mpJoinBtn'), async () => {
@@ -2348,26 +2611,29 @@
 			if (code.length < 4) { $('#mpMsg').textContent = 'Enter 4-character room code.'; return; }
 			$('#mpMsg').textContent = 'Joining...';
 			state.game.eliminated = false;
-			mp.inMatch = false;
-			mp.matchId = 0;
+			mp.inMatch = false; mp.matchId = 0; mp.lastEventId = 0;
 			const res = await apiCall({ action: 'mp_join', code, clientId: CLIENT_ID, username: getPlayerName() });
 			if (!res.ok) { $('#mpMsg').textContent = res.error; return; }
 			$('#mpMsg').textContent = '';
+			if (res.serverTime) mp.serverOffsetMs = res.serverTime - Date.now();
 			mp.room = res.room;
 			mp.myColor = res.room.players[CLIENT_ID].color;
 			renderMpLobby();
-			startMpPolling();
+			scheduleMpPoll(700);
 		});
 
 		handleClick($('#mpStartBtn'), async () => {
 			if (!mp.room || mp.starting) return;
 			mp.starting = true;
-			mp.reqSeq++; // Invalidate any lobby poll currently in flight
+			mp.reqSeq++;
+			stopMpPolling();
 			const res = await apiCall({ action: 'mp_start', code: mp.room.code, clientId: CLIENT_ID });
 			mp.starting = false;
-			if (!res.ok) { showToast(res.error); return; }
+			if (!res.ok) { showToast(res.error); scheduleMpPoll(700); return; }
+			if (res.serverTime) mp.serverOffsetMs = res.serverTime - Date.now();
 			mp.room = res.room;
 			launchMpMatch(res.room);
+			scheduleMpPoll(240);
 		});
 
 		handleClick($('#mpLeaveBtn'), async () => {
@@ -2375,9 +2641,7 @@
 				const code = mp.room.code;
 				mp.reqSeq++;
 				stopMpPolling();
-				mp.room = null;
-				mp.inMatch = false;
-				mp.matchId = 0;
+				mp.room = null; mp.inMatch = false; mp.matchId = 0;
 				apiCall({ action: 'mp_leave', code, clientId: CLIENT_ID });
 			}
 			renderMpLobby();
@@ -2394,12 +2658,12 @@
 
 		document.querySelectorAll('.back-main-btn').forEach(b => handleClick(b, () => setActiveMenu(MENU_MAIN)));
 
-		handleClick($('.play-timed-btn'),     () => { resetPrng(); state.game.mode = GAME_MODE_TIMED;     setActiveMenu(null); resetGame(); });
-		handleClick($('.play-unlimited-btn'), () => { resetPrng(); state.game.mode = GAME_MODE_UNLIMITED; setActiveMenu(null); resetGame(); });
-		handleClick($('.play-casual-btn'),    () => { resetPrng(); state.game.mode = GAME_MODE_CASUAL;    setActiveMenu(null); resetGame(); });
+		handleClick($('.play-timed-btn'),     () => { state.game.mode = GAME_MODE_TIMED;     setActiveMenu(null); resetGame(); });
+		handleClick($('.play-unlimited-btn'), () => { state.game.mode = GAME_MODE_UNLIMITED; setActiveMenu(null); resetGame(); });
+		handleClick($('.play-casual-btn'),    () => { state.game.mode = GAME_MODE_CASUAL;    setActiveMenu(null); resetGame(); });
 
 		handleClick($('.resume-btn'), () => resumeGame());
-		handleClick($('.menu-btn--pause'), () => { resetAllTargets(); setActiveMenu(MENU_MAIN); });
+		handleClick($('.menu-btn--pause'), () => { saveProfile(); resetAllTargets(); setActiveMenu(MENU_MAIN); });
 		handleClick($('.play-again-btn'), () => {
 			if (isOnlineMpMode()) { renderMpLobby(); setActiveMenu(MENU_MP); }
 			else if (isAiMode()) { startAiMatch(); }
@@ -2444,6 +2708,9 @@
 
 		function resetGame() {
 			resetAllTargets();
+			remoteSlashes.length = 0;
+			chaosTargetsNode.dataset.key = '';
+			chaosTargetsNode.innerHTML = '';
 			state.game.time = 0;
 			state.game.elapsedMs = 0;
 			state.game.score = 0;
@@ -2462,7 +2729,7 @@
 			slowmoRemaining = 0;
 			spawnExtra = 0;
 			resetAllCooldowns();
-			spawnTime = getSpawnDelay();
+			spawnTime = getSoloSpawnDelay();
 			renderScoreHud();
 			renderBuffHud();
 			renderChaosHud();
@@ -2500,10 +2767,9 @@
 		});
 
 		// ============================================================================
-		// CORE GAME TICK (60 FPS + ESCALATING SPEED + POWER-UPS + VS AI)
+		// CORE GAME TICK (60 FPS + SHARED-SCREEN ARENA + SELF-HEALING PRISM BOSS)
 		// ============================================================================
 		let spawnTime = 0;
-		const maxSpawnX = 420;
 		const pointerDelta = { x: 0, y: 0 };
 		const pointerDeltaScaled = { x: 0, y: 0 };
 		const slowmoDuration = 1600;
@@ -2511,9 +2777,72 @@
 		let spawnExtra = 0;
 		const spawnExtraDelay = 260;
 		let targetSpeed = 1;
+		let prismHitSyncCooldown = 0;
+
+		function applyDroppedCubePenalty(kind, ownerColorName) {
+			if (!isInGame() || state.game.eliminated) return false;
+			if (NEUTRAL_KINDS.has(kind)) return false;
+
+			if (kind === 'super_chaos') {
+				if (ownerColorName === mp.myColor) {
+					if (consumeShield('SUPER CUBE')) return false;
+					state.game.eliminated = true;
+					showToast('MISSED SUPER CUBE! ELIMINATED!', 2600);
+					renderScoreHud();
+					if (isOnlineMpMode()) flushMpSync();
+					if (isAiMode()) { checkAiMatchEnd(); return true; }
+				} else if (isAiMode()) {
+					const bot = ai.bots.find(b => b.alive && b.color === ownerColorName);
+					if (bot) {
+						bot.alive = false;
+						showToast(`${bot.username} MISSED SUPER CUBE & IS OUT!`, 2200);
+						checkAiMatchEnd();
+					}
+				}
+				return false;
+			}
+
+			if (isColoredMode()) {
+				if (ownerColorName === mp.myColor) {
+					if (consumeShield(`MISSED ${mp.myColor}`)) return false;
+					state.game.eliminated = true;
+					showToast(`MISSED ${mp.myColor}! ELIMINATED!`, 2600);
+					renderScoreHud();
+					if (isOnlineMpMode()) flushMpSync();
+					if (isAiMode()) { checkAiMatchEnd(); return true; }
+				} else if (isAiMode()) {
+					const bot = ai.bots.find(b => b.alive && b.color === ownerColorName);
+					if (bot) {
+						bot.alive = false;
+						showToast(`${bot.username} MISSED ${bot.color} & IS OUT!`, 2000);
+						checkAiMatchEnd();
+					}
+				}
+			} else if (isTimedMode()) {
+				if (!consumeShield('-5s PENALTY')) {
+					state.game.timerSec = Math.max(0, state.game.timerSec - 5);
+					showToast('-5s MISSED CUBE!', 900);
+					renderScoreHud();
+				}
+				if (isAiMode()) {
+					ai.bots.forEach(b => { if (b.alive) b.timer = Math.max(0, b.timer - 5); });
+				}
+			} else if (isCasualGame()) {
+				incrementScore(-25);
+			} else if (state.game.mode === GAME_MODE_UNLIMITED) {
+				if (consumeShield('MISSED CUBE')) return false;
+				endSoloGame('GAME OVER');
+				return true;
+			}
+			return false;
+		}
 
 		function tick(width, height, simTime, simSpeed, lag, rawFrameTime) {
 			state.game.time += simTime;
+			if (prismHitSyncCooldown > 0) prismHitSyncCooldown -= rawFrameTime;
+
+			const matchElapsed = getMatchElapsedMs();
+			const centerX = width / 2, centerY = height / 2;
 
 			if (isInGame() && !state.game.eliminated) {
 				state.game.elapsedMs += rawFrameTime;
@@ -2533,6 +2862,8 @@
 						if (isOnlineMpMode()) {
 							state.game.eliminated = true;
 							showToast('TIME UP! YOU ARE ELIMINATED!');
+							renderScoreHud();
+							flushMpSync();
 						} else if (isAiMode()) {
 							state.game.eliminated = true;
 							checkAiMatchEnd();
@@ -2544,6 +2875,19 @@
 					} else renderScoreHud();
 				} else if ((state.game.elapsedMs | 0) % 500 < 25) {
 					renderScoreHud();
+				}
+
+				if (isOnlineMpMode() && mp.pendingDrops.length > 0) {
+					const now = performance.now();
+					for (let i = mp.pendingDrops.length - 1; i >= 0; i--) {
+						const d = mp.pendingDrops[i];
+						if (mp.consumedUids.has(d.uid)) {
+							mp.pendingDrops.splice(i, 1);
+						} else if (now >= d.expiresAt) {
+							mp.pendingDrops.splice(i, 1);
+							applyDroppedCubePenalty(d.kind, d.ownerColorName);
+						}
+					}
 				}
 
 				if (isAiMode()) tickAiBots(rawFrameTime);
@@ -2559,12 +2903,10 @@
 
 			gameSpeed = clamp(gameSpeed + (targetSpeed - gameSpeed) / 22 * lag, 0, 1);
 
-			// Apply progressive speed scaling (and Magma Surge curse if active)
 			const diffMult = getDifficultySpeed();
 			const surgeMult = state.game.surgeMs > 0 ? 1.55 : 1;
 			const physSpeed = simSpeed * (0.75 + 0.25 * diffMult) * (state.game.surgeMs > 0 ? 1.28 : 1);
 
-			const centerX = width / 2, centerY = height / 2;
 			const simAirDrag = 1 - (airDrag * simSpeed);
 			const simAirDragSpark = 1 - (airDragSpark * simSpeed);
 
@@ -2586,61 +2928,84 @@
 			if (pointerIsDown) touchPoints.push({ x: pointerScene.x, y: pointerScene.y, life: touchPointLife });
 			while (touchPoints[0] && touchPoints[0].life <= 0) touchPoints.shift();
 
-			const spawnRadius = Math.min(centerX * 0.78, maxSpawnX);
-
-			// Arena Special Spawns (Online MP & VS AI)
-			if (isInGame() && isArenaMode() && !state.game.eliminated) {
-				if (mp.pendingSuperSpawns.length > 0) {
-					const power = mp.pendingSuperSpawns.shift();
-					const c = COLOR_BY_NAME[mp.myColor] || RED;
-					const t = getTarget({ kind: 'super_chaos', color: c, health: 3 + power, ownerColorName: mp.myColor, scale: 1.32 });
-					t.x = (Math.random() * spawnRadius * 1.4 - spawnRadius * 0.7);
-					t.y = centerY + targetHitRadius * 2; t.z = 0;
-					t.xD = t.x * -0.014; t.yD = -21.5;
-					targets.push(t);
-				}
-				if (mp.pendingKickSpawns > 0) {
-					mp.pendingKickSpawns--;
-					const c = COLOR_BY_NAME[mp.myColor] || RED;
-					const t = getTarget({ kind: 'normal', color: c, health: 1, ownerColorName: mp.myColor });
-					const fromLeft = Math.random() < 0.5;
-					t.x = fromLeft ? -spawnRadius * 0.9 : spawnRadius * 0.9;
-					t.y = centerY * 0.25; t.z = 0;
-					t.xD = fromLeft ? 7.5 : -7.5; t.yD = -16;
-					targets.push(t);
-				}
-				if (mp.pendingPrismSpawn) {
-					mp.pendingPrismSpawn = false;
-					const t = getTarget({ kind: 'prism_boss', color: PRISM_C, health: 999, scale: 1.65 });
-					t.x = 0; t.y = centerY + targetHitRadius * 2.5; t.z = 0;
-					t.xD = 0; t.yD = -23.5;
-					targets.push(t);
-				}
+			for (let i = remoteSlashes.length - 1; i >= 0; i--) {
+				remoteSlashes[i].life -= rawFrameTime;
+				if (remoteSlashes[i].life <= 0) remoteSlashes.splice(i, 1);
 			}
 
-			// Normal spawning (with twin-cube waves once speed >= 1.25x)
-			spawnTime -= simTime;
-			if (spawnTime <= 0 && !state.game.eliminated) {
-				if (spawnExtra > 0) { spawnExtra--; spawnTime = spawnExtraDelay; }
-				else {
-					spawnTime = getSpawnDelay();
-					if (isInGame() && diffMult >= 1.25 && seededRandFn() < (diffMult - 1.15) * 0.45) {
-						spawnExtra = Math.max(spawnExtra, 1);
+			// ====================
+			// SPAWNING
+			// ====================
+			if (isInGame() && isArenaMode()) {
+				while (mp.pendingSuperSpawns.length > 0) {
+					spawnSharedSuperCube(mp.pendingSuperSpawns.shift());
+				}
+
+				const onlinePrismActive = isOnlineMpMode() && !!(mp.room && mp.room.prismActive);
+				const aiPrismActive = isAiMode() && ai.prismTimerMs > 0;
+				const prismActiveNow = isChaosMode() && (onlinePrismActive || aiPrismActive);
+				const hasPrismOnScreen = targets.some(t => t.kind === 'prism_boss');
+
+				if ((mp.pendingPrismSpawn || prismActiveNow) && !hasPrismOnScreen) {
+					mp.pendingPrismSpawn = false;
+					const t = acquireTarget(PRISM_C, false);
+					t.uid = 'prism_boss';
+					t.kind = 'prism_boss';
+					t.ownerColorName = null;
+					t.health = 9999; t.maxHealth = 9999;
+					t.scaleX = t.scaleY = t.scaleZ = 1.65;
+					applyTargetStyle(t);
+					t.x = 0; t.y = SHARED_ARENA_HALF_H * 0.55; t.z = 0;
+					t.xD = 0; t.yD = -18;
+					t.rotateXD = 0.03; t.rotateYD = 0.04;
+					targets.push(t);
+				} else if (!prismActiveNow && hasPrismOnScreen) {
+					for (let k = targets.length - 1; k >= 0; k--) {
+						if (targets[k].kind === 'prism_boss') {
+							createBurst(targets[k], 1.45);
+							sparkBurst(targets[k].projected.x, targets[k].projected.y, 20, 18);
+							returnTarget(targets[k]);
+							targets.splice(k, 1);
+						}
 					}
 				}
-				const target = getTarget();
-				target.x = seededRandFn() * spawnRadius * 2 - spawnRadius;
-				target.y = centerY + targetHitRadius * 2;
-				target.z = seededRandFn() * targetRadius * 2 - targetRadius;
-				target.xD = seededRandFn() * (target.x * -2 / 120);
-				target.yD = -20 - (diffMult - 1) * 2.2;
-				targets.push(target);
+
+				let catchupCap = 0;
+				while (matchElapsed >= mp.nextSharedSpawnMs && catchupCap < 3) {
+					catchupCap++;
+					if (matchElapsed - mp.nextSharedSpawnMs < 4000) {
+						spawnSharedCube(mp.sharedSpawnIndex, mp.nextSharedSpawnMs);
+					}
+					mp.sharedSpawnIndex++;
+					const stepMs = Math.max(460, 1180 - mp.sharedSpawnIndex * 4.5);
+					mp.nextSharedSpawnMs += stepMs;
+				}
+			} else {
+				spawnTime -= simTime;
+				if (spawnTime <= 0) {
+					if (spawnExtra > 0) { spawnExtra--; spawnTime = spawnExtraDelay; }
+					else {
+						spawnTime = getSoloSpawnDelay();
+						if (isInGame() && diffMult >= 1.25 && Math.random() < (diffMult - 1.15) * 0.45) {
+							spawnExtra = Math.max(spawnExtra, 1);
+						}
+					}
+					spawnSoloTarget(centerX, centerY);
+				}
 			}
 
-			const leftBound = -centerX + targetRadius, rightBound = centerX - targetRadius;
-			const ceiling = -centerY - 120, boundDamping = 0.4;
+			// ====================
+			// TARGET PHYSICS & HIT TESTING
+			// ====================
+			const arenaHalfW = isArenaMode() ? SHARED_ARENA_HALF_W : (centerX - targetRadius);
+			const arenaHalfH = isArenaMode() ? SHARED_ARENA_HALF_H : centerY;
+			const leftBound = -arenaHalfW;
+			const rightBound = arenaHalfW;
+			const ceiling = -arenaHalfH - 95;
+			const bottomDropY = arenaHalfH + targetHitRadius * 2.2;
+			const boundDamping = 0.48;
 
-			const activeHitRadius = state.game.shatterMs > 0 ? targetHitRadius * 1.45 : targetHitRadius;
+			const activeHitRadius = state.game.shatterMs > 0 ? targetHitRadius * 1.42 : targetHitRadius;
 			const activeMinSpeed = state.game.shatterMs > 0
 				? baseMinPointerSpeed * 0.45
 				: (state.game.curseMs > 0 ? baseMinPointerSpeed * 1.75 : baseMinPointerSpeed);
@@ -2648,58 +3013,56 @@
 			targetLoop:
 			for (let i = targets.length - 1; i >= 0; i--) {
 				const target = targets[i];
-				target.x += target.xD * physSpeed;
-				target.y += target.yD * physSpeed;
 
-				if (target.y < ceiling) { target.y = ceiling; target.yD = 0; }
-				if (target.x < leftBound) { target.x = leftBound; target.xD *= -boundDamping; }
-				else if (target.x > rightBound) { target.x = rightBound; target.xD *= -boundDamping; }
-				if (target.z < backboardZ) { target.z = backboardZ; target.zD *= -boundDamping; }
+				if (target.kind === 'prism_boss') {
+					const goalX = Math.sin(matchElapsed * 0.0018) * 165;
+					const goalY = -45 + Math.cos(matchElapsed * 0.0025) * 105;
+					const damp = Math.pow(0.9, simSpeed);
+					target.xD = (target.xD + (goalX - target.x) * 0.012 * simSpeed) * damp;
+					target.yD = (target.yD + (goalY - target.y) * 0.012 * simSpeed) * damp;
+					target.x += target.xD * simSpeed;
+					target.y += target.yD * simSpeed;
+					target.z += (0 - target.z) * 0.08 * simSpeed;
+					target.rotateX += target.rotateXD * simSpeed;
+					target.rotateY += target.rotateYD * simSpeed;
+					target.rotateZ += target.rotateZD * simSpeed;
+					target.transform();
+					target.project();
+				} else {
+					target.x += target.xD * physSpeed;
+					target.y += target.yD * physSpeed;
 
-				const gMult = target.kind === 'prism_boss' ? 0.52 : surgeMult;
-				target.yD += gravity * gMult * physSpeed;
-				target.rotateX += target.rotateXD * physSpeed;
-				target.rotateY += target.rotateYD * physSpeed;
-				target.rotateZ += target.rotateZD * physSpeed;
-				target.transform();
-				target.project();
+					if (target.y < ceiling) { target.y = ceiling; target.yD = 0; }
+					if (target.x < leftBound) { target.x = leftBound; target.xD *= -boundDamping; }
+					else if (target.x > rightBound) { target.x = rightBound; target.xD *= -boundDamping; }
+					if (target.z < backboardZ) { target.z = backboardZ; target.zD *= -boundDamping; }
 
-				// Offscreen bottom check
-				if (target.y > centerY + targetHitRadius * 2.4) {
+					target.yD += gravity * surgeMult * physSpeed;
+					target.rotateX += target.rotateXD * physSpeed;
+					target.rotateY += target.rotateYD * physSpeed;
+					target.rotateZ += target.rotateZD * physSpeed;
+					target.transform();
+					target.project();
+				}
+
+				if (target.kind !== 'prism_boss' && target.yD > 0 && target.y > bottomDropY) {
 					targets.splice(i, 1);
+					const droppedUid = target.uid;
 					const droppedKind = target.kind;
 					const droppedColor = target.ownerColorName;
 					returnTarget(target);
 
 					if (isInGame() && !state.game.eliminated) {
-						// Neutral / power-ups / bad curses / Prism boss never directly penalize on drop
-						if (NEUTRAL_KINDS.has(droppedKind)) continue;
-
-						if (droppedKind === 'super_chaos') {
-							if (consumeShield('SUPER CUBE')) continue;
-							state.game.eliminated = true;
-							showToast('MISSED SUPER CUBE! ELIMINATED!', 2600);
-							if (isAiMode()) { checkAiMatchEnd(); return; }
-							continue;
-						}
-						if (isColoredMode()) {
-							if (droppedColor === mp.myColor) {
-								if (consumeShield(`MISSED ${mp.myColor}`)) continue;
-								state.game.eliminated = true;
-								showToast(`MISSED ${mp.myColor}! ELIMINATED!`, 2600);
-								if (isAiMode()) { checkAiMatchEnd(); return; }
-							}
-						} else if (isTimedMode()) {
-							if (consumeShield('-5s PENALTY')) continue;
-							state.game.timerSec = Math.max(0, state.game.timerSec - 5);
-							showToast('-5s MISSED CUBE!', 900);
-							renderScoreHud();
-						} else if (isCasualGame()) {
-							incrementScore(-25);
-						} else if (state.game.mode === GAME_MODE_UNLIMITED) {
-							if (consumeShield('MISSED CUBE')) continue;
-							endSoloGame('GAME OVER');
-							return;
+						if (isOnlineMpMode() && (isTimedMode() || (isChaosMode() && droppedKind === 'super_chaos' && droppedColor === mp.myColor))) {
+							mp.pendingDrops.push({
+								uid: droppedUid,
+								kind: droppedKind,
+								ownerColorName: droppedColor,
+								expiresAt: performance.now() + 450
+							});
+						} else {
+							const ended = applyDroppedCubePenalty(droppedKind, droppedColor);
+							if (ended) return;
 						}
 					}
 					continue;
@@ -2721,21 +3084,30 @@
 							target.hit = true;
 							const sparkSpeed = 7 + pointerSpeedScaled * 0.125;
 
-							// COLORED MODE: Attacking another color KICKS it away & pressures that opponent
-							if (isColoredMode() && target.kind === 'normal' && target.ownerColorName && target.ownerColorName !== mp.myColor) {
-								target.xD = (pointerDeltaScaled.x || (Math.random() < 0.5 ? -18 : 18)) * 0.58;
-								target.yD = -18;
+							const isEnemyColoredCube = isColoredMode() && target.kind === 'normal' && target.ownerColorName && target.ownerColorName !== mp.myColor;
+							const isEnemySuperCube = isChaosMode() && target.kind === 'super_chaos' && target.ownerColorName && target.ownerColorName !== mp.myColor;
+
+							if (isEnemyColoredCube || isEnemySuperCube) {
+								const kickX = clamp((pointerDeltaScaled.x || (Math.random() < 0.5 ? -20 : 20)) * 0.65, -24, 24);
+								const kickY = clamp(pointerDeltaScaled.y * 0.45 - 12, -24, 14);
+								target.xD = kickX;
+								target.yD = kickY;
 								target.rotateXD += 0.25; target.rotateYD += 0.25;
-								sparkBurst(hitX, hitY, 10, sparkSpeed * 1.2);
-								if (pointerSpeedScaled > baseMinPointerSpeed) {
-									if (isOnlineMpMode()) {
-										mp.outgoingQueue.push({ type: 'kick', targetColor: target.ownerColorName });
-									} else if (isAiMode()) {
-										const bot = ai.bots.find(b => b.alive && b.color === target.ownerColorName);
-										if (bot) bot.pressure += 1.6;
-									}
-									showToast(`KICKED ${target.ownerColorName}!`, 850);
+								target.bouncedAt = performance.now();
+								sparkBurst(hitX, hitY, 12, sparkSpeed * 1.25);
+
+								if (isOnlineMpMode() && target.uid) {
+									mp.outgoingQueue.push({
+										type: 'bounce',
+										uid: target.uid,
+										x: target.x, y: target.y, z: target.z,
+										xD: target.xD, yD: target.yD,
+										dx: pointerDelta.x, dy: pointerDelta.y,
+										health: target.health
+									});
+									flushMpSync();
 								}
+								showToast(`BOUNCED ${target.ownerColorName}!`, 750);
 								continue targetLoop;
 							}
 
@@ -2749,15 +3121,25 @@
 									const dmg = state.game.shatterMs > 0 ? 35 : (state.game.curseMs > 0 ? 8 : 16);
 									state.game.prismDmg += dmg;
 									incrementScore(25);
-									target.yD = Math.min(target.yD, -9);
-									sparkBurst(hitX, hitY, 12, sparkSpeed * 1.2);
+									target.xD += clamp(pointerDeltaScaled.x * 0.24, -16, 16);
+									target.yD += clamp(pointerDeltaScaled.y * 0.24, -16, 16);
+									sparkBurst(hitX, hitY, 14, sparkSpeed * 1.25);
+									if (isOnlineMpMode() && prismHitSyncCooldown <= 0) {
+										prismHitSyncCooldown = 260;
+										mp.outgoingQueue.push({ type: 'prism_hit', dx: pointerDelta.x, dy: pointerDelta.y });
+										flushMpSync();
+									}
 									continue targetLoop;
 								}
 
-								// Bad Power-Up 1: Iron Curse
 								if (target.kind === 'power_curse') {
+									if (target.uid) mp.consumedUids.add(target.uid);
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 12, sparkSpeed);
+									if (isOnlineMpMode() && target.uid) {
+										mp.outgoingQueue.push({ type: 'break', uid: target.uid, dx: pointerDelta.x, dy: pointerDelta.y });
+										flushMpSync();
+									}
 									targets.splice(i, 1); returnTarget(target);
 									if (!consumeShield('IRON CURSE')) {
 										state.game.curseMs = 6500; state.game.shatterMs = 0;
@@ -2767,10 +3149,14 @@
 									continue targetLoop;
 								}
 
-								// Bad Power-Up 2: Magma Surge
 								if (target.kind === 'power_surge') {
+									if (target.uid) mp.consumedUids.add(target.uid);
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 14, sparkSpeed * 1.2);
+									if (isOnlineMpMode() && target.uid) {
+										mp.outgoingQueue.push({ type: 'break', uid: target.uid, dx: pointerDelta.x, dy: pointerDelta.y });
+										flushMpSync();
+									}
 									targets.splice(i, 1); returnTarget(target);
 									if (!consumeShield('MAGMA SURGE')) {
 										state.game.surgeMs = 6000;
@@ -2780,37 +3166,48 @@
 									continue targetLoop;
 								}
 
-								// Good Power-Up 1: Shatter Blade
 								if (target.kind === 'power_shatter') {
+									if (target.uid) mp.consumedUids.add(target.uid);
 									state.game.shatterMs = 8000; state.game.curseMs = 0;
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 14, sparkSpeed * 1.3);
+									if (isOnlineMpMode() && target.uid) {
+										mp.outgoingQueue.push({ type: 'break', uid: target.uid, dx: pointerDelta.x, dy: pointerDelta.y });
+										flushMpSync();
+									}
 									targets.splice(i, 1); returnTarget(target);
 									showToast('SHATTER BLADE! 1-HIT BREAK!', 1700);
 									renderBuffHud();
 									continue targetLoop;
 								}
 
-								// Good Power-Up 2: Aegis Shield
 								if (target.kind === 'power_shield') {
+									if (target.uid) mp.consumedUids.add(target.uid);
 									state.game.shieldCount = Math.min(2, state.game.shieldCount + 1);
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 14, sparkSpeed * 1.2);
+									if (isOnlineMpMode() && target.uid) {
+										mp.outgoingQueue.push({ type: 'break', uid: target.uid, dx: pointerDelta.x, dy: pointerDelta.y });
+										flushMpSync();
+									}
 									targets.splice(i, 1); returnTarget(target);
 									showToast(`AEGIS SHIELD +1 (x${state.game.shieldCount})`, 1600);
 									renderBuffHud();
 									continue targetLoop;
 								}
 
-								// Good Power-Up 3: Frenzy 2X
 								if (target.kind === 'power_frenzy') {
+									if (target.uid) mp.consumedUids.add(target.uid);
 									state.game.frenzyMs = 7000;
-									spawnExtra = Math.max(spawnExtra, 3);
-									spawnTime = 0;
+									if (!isArenaMode()) { spawnExtra = Math.max(spawnExtra, 3); spawnTime = 0; }
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 16, sparkSpeed * 1.35);
+									if (isOnlineMpMode() && target.uid) {
+										mp.outgoingQueue.push({ type: 'break', uid: target.uid, dx: pointerDelta.x, dy: pointerDelta.y });
+										flushMpSync();
+									}
 									targets.splice(i, 1); returnTarget(target);
-									showToast('FRENZY! 2X SCORE + BONUS WAVE!', 1700);
+									showToast('FRENZY 2X SCORE & CHAOS!', 1700);
 									renderBuffHud();
 									continue targetLoop;
 								}
@@ -2820,11 +3217,21 @@
 								incrementScore(10);
 
 								if (target.health <= 0) {
+									if (target.uid) mp.consumedUids.add(target.uid);
 									incrementCubeCount(1);
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 9, sparkSpeed);
 
-									if (target.wireframe) { slowmoRemaining = slowmoDuration; spawnTime = 0; spawnExtra = Math.max(spawnExtra, 2); }
+									if (isOnlineMpMode() && target.uid) {
+										mp.outgoingQueue.push({ type: 'break', uid: target.uid, dx: pointerDelta.x, dy: pointerDelta.y });
+										if (target.wireframe) mp.outgoingQueue.push({ type: 'slowmo' });
+										flushMpSync();
+									}
+
+									if (target.wireframe) {
+										slowmoRemaining = slowmoDuration;
+										if (!isArenaMode()) { spawnTime = 0; spawnExtra = Math.max(spawnExtra, 2); }
+									}
 									if (target.kind === 'time_fortified') {
 										state.game.timerSec += 30; incrementScore(50);
 										showToast('+30 SECONDS!', 1300); renderScoreHud();
@@ -2837,6 +3244,17 @@
 								} else {
 									sparkBurst(hitX, hitY, 7, sparkSpeed);
 									updateTargetStroke(target);
+									if (isOnlineMpMode() && target.uid) {
+										mp.outgoingQueue.push({
+											type: 'bounce',
+											uid: target.uid,
+											x: target.x, y: target.y, z: target.z,
+											xD: target.xD, yD: target.yD,
+											dx: pointerDelta.x, dy: pointerDelta.y,
+											health: target.health
+										});
+										flushMpSync();
+									}
 								}
 							} else {
 								incrementScore(2);
@@ -2849,6 +3267,7 @@
 				target.hit = false;
 			}
 
+			// Fragments
 			const fragBackboardZ = backboardZ + fragRadius;
 			for (let i = frags.length - 1; i >= 0; i--) {
 				const f = frags[i];
@@ -2865,6 +3284,7 @@
 				}
 			}
 
+			// Sparks
 			for (let i = sparks.length - 1; i >= 0; i--) {
 				const s = sparks[i];
 				s.life -= simTime;
@@ -2874,6 +3294,7 @@
 				s.yD += gravity * simSpeed;
 			}
 
+			// 3D aggregation
 			allVertices.length = 0; allPolys.length = 0;
 			allShadowVertices.length = 0; allShadowPolys.length = 0;
 
@@ -2903,12 +3324,13 @@
 		}
 
 		// ============================================================================
-		// DRAW
+		// DRAW (3D CUBES + SPECIAL LABELS + REMOTE SLASHES + BLADE COSMETICS)
 		// ============================================================================
 		function draw(ctx) {
 			ctx.lineJoin = 'bevel';
 			const nowHue = (performance.now() * 0.25) % 360;
 
+			// Shadows
 			ctx.fillStyle = shadowColor;
 			ctx.strokeStyle = shadowColor;
 			allShadowPolys.forEach(p => {
@@ -2921,6 +3343,7 @@
 				else ctx.fill();
 			});
 
+			// 3D Polygons
 			const prismRgb = hslToRgbObj(nowHue);
 			allPolys.forEach(p => {
 				if (!p.wireframe && p.normalCamera.z < 0) return;
@@ -2949,6 +3372,32 @@
 				if (fadeOut) ctx.globalAlpha = 1;
 			});
 
+			// Floating labels on special cubes & Prism Boss
+			ctx.save();
+			ctx.textAlign = 'center';
+			ctx.lineWidth = 4;
+			ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+			targets.forEach(t => {
+				let label = '';
+				let col = '#ffffff';
+				let yOff = -58;
+				if (t.kind === 'prism_boss')         { label = `PRISM BOSS • DMG ${state.game.prismDmg}`; col = `hsl(${nowHue},100%,72%)`; yOff = -108; }
+				else if (t.kind === 'super_chaos')   { label = `${t.ownerColorName} SUPER (${Math.ceil(t.health)})`; col = '#ffffff'; yOff = -78; }
+				else if (t.kind === 'time_fortified'){ label = `+30s (${Math.ceil(t.health)})`; col = '#ffd93d'; }
+				else if (t.kind === 'power_shatter') { label = 'SHATTER'; col = '#70ffff'; }
+				else if (t.kind === 'power_shield')  { label = 'SHIELD'; col = '#7bff9f'; }
+				else if (t.kind === 'power_frenzy')  { label = '2X FRENZY'; col = '#e0aaff'; }
+				else if (t.kind === 'power_curse')   { label = 'CURSE!'; col = '#ff6b81'; }
+				else if (t.kind === 'power_surge')   { label = 'SURGE!'; col = '#ffae42'; }
+				if (!label) return;
+				ctx.font = t.kind === 'prism_boss' ? 'bold 21px monospace' : 'bold 14px monospace';
+				ctx.strokeText(label, t.projected.x, t.projected.y + yOff);
+				ctx.fillStyle = col;
+				ctx.fillText(label, t.projected.x, t.projected.y + yOff);
+			});
+			ctx.restore();
+
+			// Blade Cosmetic Colors + Buff Overrides
 			const blade = getActiveBlade();
 			let trailStyle = blade.trail === 'PRISM' ? `hsla(${nowHue}, 95%, 65%, 0.85)` : blade.trail;
 			let sparkStyle = blade.spark === 'PRISM' ? `hsla(${(nowHue + 60) % 360}, 95%, 72%, 0.95)` : blade.spark;
@@ -2964,17 +3413,47 @@
 				trailStyle = 'rgba(130, 50, 65, 0.72)'; coreStyle = '#ff6b81';
 			}
 
-			ctx.strokeStyle = sparkStyle;
+			// 2D Sparks
 			ctx.lineWidth = sparkThickness;
-			ctx.beginPath();
 			sparks.forEach(s => {
+				ctx.strokeStyle = s.color || sparkStyle;
+				ctx.beginPath();
 				ctx.moveTo(s.x, s.y);
 				const sc = (s.life / s.maxLife) ** 0.5 * 1.5;
 				ctx.lineTo(s.x - s.xD * sc, s.y - s.yD * sc);
+				ctx.stroke();
 			});
-			ctx.stroke();
 
+			// Remote Players & AI Bot Live Blade Slashes
 			ctx.lineCap = 'round';
+			remoteSlashes.forEach(sl => {
+				const alpha = clamp(sl.life / sl.maxLife, 0, 1);
+				ctx.save();
+				ctx.globalAlpha = alpha;
+				ctx.strokeStyle = sl.color;
+				ctx.lineWidth = 10 * alpha;
+				ctx.beginPath();
+				ctx.moveTo(sl.x1, sl.y1);
+				ctx.lineTo(sl.x2, sl.y2);
+				ctx.stroke();
+
+				ctx.strokeStyle = '#ffffff';
+				ctx.lineWidth = 3 * alpha;
+				ctx.beginPath();
+				ctx.moveTo(sl.x1, sl.y1);
+				ctx.lineTo(sl.x2, sl.y2);
+				ctx.stroke();
+
+				if (sl.label) {
+					ctx.font = 'bold 13px monospace';
+					ctx.textAlign = 'center';
+					ctx.fillStyle = sl.color;
+					ctx.fillText(sl.label, (sl.x1 + sl.x2) * 0.5, Math.min(sl.y1, sl.y2) - 10);
+				}
+				ctx.restore();
+			});
+
+			// Local Player Blade Trail
 			for (let i = 1; i < touchPoints.length; i++) {
 				const cur = touchPoints[i], prev = touchPoints[i - 1];
 				if (cur.touchBreak || prev.touchBreak) continue;
@@ -2998,7 +3477,7 @@
 		}
 
 		// ============================================================================
-		// CANVAS LOOP & MOBILE POINTER INPUT
+		// CANVAS LOOP & PORTRAIT-SAFE SHARED VIEWPORT
 		// ============================================================================
 		function setupCanvases() {
 			const ctx = canvas.getContext('2d');
@@ -3007,10 +3486,13 @@
 
 			function handleResize() {
 				const w = window.innerWidth, h = window.innerHeight;
-				viewScale = h / 1000;
-				width = w / viewScale; height = h / viewScale;
-				canvas.width = w * dpr; canvas.height = h * dpr;
-				canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+				viewScale = Math.min(h / 1000, w / 540);
+				width = w / viewScale;
+				height = h / viewScale;
+				canvas.width = w * dpr;
+				canvas.height = h * dpr;
+				canvas.style.width = w + 'px';
+				canvas.style.height = h + 'px';
 			}
 
 			handleResize();
