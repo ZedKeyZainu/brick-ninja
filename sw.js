@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brick-ninja-v5';
+const CACHE_NAME = 'brick-ninja-v6';
 const ASSETS = [
   './',
   './index.html',
