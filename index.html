@@ -26,7 +26,7 @@
 			font-family: monospace;
 			font-weight: bold;
 			letter-spacing: 0.05em;
-			color: rgba(255, 255, 255, 0.85);
+			color: rgba(255, 255, 255, 0.86);
 		}
 
 		#c {
@@ -68,6 +68,31 @@
 		@keyframes pulse {
 			from { opacity: 0.72; }
 			to { opacity: 1; transform: scale(1.04); }
+		}
+
+		.countdown-overlay {
+			position: fixed;
+			inset: 0;
+			display: none;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			pointer-events: none;
+			z-index: 15;
+			background: rgba(0, 0, 0, 0.28);
+		}
+		.countdown-overlay.active { display: flex; }
+		.countdown-num {
+			font-size: clamp(4.5rem, 20vw, 8rem);
+			color: #fff;
+			text-shadow: 0 0 28px rgba(103, 215, 240, 0.9);
+			line-height: 1;
+		}
+		.countdown-sub {
+			font-size: 14px;
+			color: #aaddff;
+			margin-top: 8px;
+			letter-spacing: 0.14em;
 		}
 
 		.color-banner {
@@ -366,8 +391,8 @@
 		.menus:not(.interactive-mode) .menu.active > * { pointer-events: auto; }
 
 		.panel {
-			width: min(375px, 92vw);
-			max-height: 85dvh;
+			width: min(380px, 93vw);
+			max-height: 86dvh;
 			overflow-y: auto;
 			background: rgba(20, 29, 38, 0.88);
 			border: 1px solid rgba(255, 255, 255, 0.14);
@@ -442,12 +467,12 @@
 		}
 		button.small-btn {
 			width: auto;
-			padding: 8px 14px;
-			font-size: 0.85rem;
+			padding: 8px 12px;
+			font-size: 0.84rem;
 		}
 		.btn-row {
 			display: flex;
-			gap: 8px;
+			gap: 7px;
 			width: 100%;
 			justify-content: center;
 			flex-wrap: wrap;
@@ -466,13 +491,17 @@
 		}
 		input:focus, select:focus { border-color: #67d7f0; }
 
-		.blade-grid {
+		/* Themes Grid (Blades / 3D Shapes / Color Schemes) */
+		.theme-grid {
 			display: grid;
 			grid-template-columns: 1fr 1fr;
 			gap: 8px;
 			width: 100%;
+			max-height: 270px;
+			overflow-y: auto;
+			padding-right: 2px;
 		}
-		.blade-card {
+		.theme-card {
 			padding: 10px 8px;
 			border-radius: 10px;
 			background: rgba(255,255,255,0.06);
@@ -480,10 +509,24 @@
 			cursor: pointer;
 			text-align: center;
 			font-size: 12px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 5px;
 		}
-		.blade-card.selected { border-color: #67d7f0; background: rgba(103,215,240,0.14); }
-		.blade-card.locked { opacity: 0.5; }
-		.blade-swatch { height: 8px; border-radius: 4px; margin: 6px 0; }
+		.theme-card.selected { border-color: #67d7f0; background: rgba(103,215,240,0.16); }
+		.theme-card.locked { opacity: 0.48; }
+		.blade-swatch { width: 100%; height: 8px; border-radius: 4px; }
+		.scheme-dots { display: flex; gap: 6px; justify-content: center; margin: 2px 0; }
+		.scheme-dot { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.35); }
+		.shape-badge {
+			font-size: 11px;
+			letter-spacing: 0.1em;
+			padding: 3px 8px;
+			border-radius: 6px;
+			background: rgba(255,255,255,0.1);
+			color: #aaddff;
+		}
 
 		.list-box {
 			width: 100%;
@@ -537,6 +580,10 @@
 	<div class="color-banner" id="colorBanner">YOUR COLOR: RED</div>
 	<div class="prism-banner" id="prismBanner">PRISM BOSS! DEAL MAX DAMAGE!</div>
 	<div class="spectate-banner" id="spectateBanner">ELIMINATED — SPECTATING MATCH</div>
+	<div class="countdown-overlay" id="countdownOverlay">
+		<div class="countdown-num" id="countdownNum">3</div>
+		<div class="countdown-sub" id="countdownSub">SYNCING SHARED ARENA...</div>
+	</div>
 
 	<div class="hud">
 		<div class="hud__score">
@@ -575,7 +622,7 @@
 			<button type="button" class="ai-btn open-ai-btn">VS AI ARENA (SHARED)</button>
 			<button type="button" class="primary open-mp-btn">ONLINE MULTIPLAYER</button>
 			<div class="btn-row" style="max-width:265px; margin-top:4px;">
-				<button type="button" class="small-btn open-blades-btn" style="flex:1;">BLADES</button>
+				<button type="button" class="small-btn open-themes-btn" style="flex:1;">THEMES</button>
 				<button type="button" class="small-btn open-lb-btn" style="flex:1;">RANKS</button>
 			</div>
 			<button type="button" class="small-btn open-auth-btn" style="width:min(265px,82vw); margin-top:2px;">ACCOUNT &amp; SYNC</button>
@@ -590,7 +637,7 @@
 				<button type="button" class="primary play-unlimited-btn" style="width:100%;">UNLIMITED (SURVIVAL)</button>
 				<button type="button" class="play-casual-btn" style="width:100%;">CASUAL (ZEN)</button>
 				<div class="legend-box">
-					<b>Speed Scaling:</b> Cubes launch &amp; fall faster over time (up to 1.85x).<br>
+					<b>Speed Scaling:</b> Targets launch &amp; fall faster over time (up to 1.85x).<br>
 					<b>Timed:</b> Miss = -5s. Gold Fortified = +30s.<br>
 					<b>Good Cubes:</b> Blue Wireframe (Slow-Mo), Cyan (Shatter 1-Hit), Emerald (Shield), Violet (2x Frenzy).<br>
 					<b>Bad Cubes (Dodge!):</b> Crimson (Iron Curse), Magma (1.55x Surge).
@@ -616,19 +663,25 @@
 				</select>
 				<button type="button" class="ai-btn" id="startAiBtn" style="width:100%;">START VS AI MATCH</button>
 				<div class="legend-box">
-					<b>Same-Screen Bots:</b> Bots physically slash and bounce cubes on your screen! Kick a bot's cube away to make them miss and lose.<br>
-					<b>Escalation:</b> Bots level up every 25s (LVL 1 to LVL 8), getting faster and more aggressive.
+					<b>Same-Screen Bots:</b> Bots physically slash and bounce targets on your screen! Bounce a bot's color away to make them miss.<br>
+					<b>Escalation:</b> Bots level up every 25s (LVL 1 to LVL 8).
 				</div>
 				<button type="button" class="small-btn back-main-btn">BACK</button>
 			</div>
 		</div>
 
-		<!-- BLADE COSMETICS -->
-		<div class="menu menu--blades">
+		<!-- THEMES STUDIO (BLADES + 3D SHAPES + COLOR SCHEMES) -->
+		<div class="menu menu--themes">
 			<div class="panel">
-				<h2>BLADE COSMETICS</h2>
-				<div class="sub-status" id="bladeCubesLbl">Total Cubes Smashed: 0</div>
-				<div class="blade-grid" id="bladeGrid"></div>
+				<h2>THEMES STUDIO</h2>
+				<div class="sub-status" id="themeCubesLbl">Total Smashed: 0</div>
+				<div class="btn-row">
+					<button type="button" class="small-btn primary" id="tabBladesBtn" style="flex:1;">BLADES</button>
+					<button type="button" class="small-btn" id="tabShapesBtn" style="flex:1;">SHAPES</button>
+					<button type="button" class="small-btn" id="tabColorsBtn" style="flex:1;">COLORS</button>
+				</div>
+				<div class="theme-grid" id="themeGrid"></div>
+				<div class="sub-status" id="themeHintLbl">Hold &amp; swipe behind the menu to preview!</div>
 				<button type="button" class="small-btn back-main-btn">BACK</button>
 			</div>
 		</div>
@@ -697,9 +750,9 @@
 						<button type="button" class="small-btn primary" id="mpJoinBtn">JOIN</button>
 					</div>
 					<div class="legend-box">
-						<b>Shared Screen:</b> Every player sees the exact same cubes! Bounce an opponent's cube mid-air to knock it out of their path.<br>
+						<b>True Shared Screen:</b> Synced 3-2-1 start! Everyone sees the same targets, live opponent slashes, and real-time bounces.<br>
 						<b>Colored:</b> Cut YOUR color only; bounce others.<br>
-						<b>Chaos:</b> Cut any color! 50 cuts (then 100) launches a Super Cube for a target. Every 100 room cuts spawns the shared Prism Boss — lowest damage loses!
+						<b>Chaos:</b> Cut any color! 50 cuts (then 100) launches a Super Target. Every 100 room cuts spawns the shared Prism Boss — lowest damage loses!
 					</div>
 					<div class="msg-error" id="mpMsg"></div>
 				</div>
@@ -767,7 +820,7 @@
 		}
 
 		// ============================================================================
-		// GLOBAL CONFIG & COLORS
+		// GLOBAL CONFIG, COLORS & THEMES (BLADES + 3D SHAPES + COLOR SCHEMES)
 		// ============================================================================
 		let gameSpeed = 1;
 
@@ -787,10 +840,6 @@
 
 		const PLAYER_COLOR_NAMES = ['RED', 'BLUE', 'GREEN', 'YELLOW', 'PINK'];
 		const COLOR_BY_NAME = { RED, BLUE, GREEN, YELLOW, PINK, ORANGE };
-		const allColors = [
-			RED, BLUE, GREEN, YELLOW, PINK, ORANGE, GOLD,
-			SHATTER_C, SHIELD_C, FRENZY_C, CURSE_C, SURGE_C, PRISM_C
-		];
 
 		const BLADES = [
 			{ id: 'ice',     name: 'Ice Katana',    unlockCubes: 0,    trail: 'rgba(170,221,255,0.75)', core: '#ffffff', spark: 'rgba(170,221,255,0.95)', swatch: 'linear-gradient(90deg,#67d7f0,#fff)' },
@@ -801,13 +850,84 @@
 			{ id: 'prism',   name: 'Prism Master',  unlockCubes: 1000, trail: 'PRISM',                  core: '#ffffff', spark: 'PRISM',                  swatch: 'linear-gradient(90deg,#ff3355,#ffd93d,#38d6ff,#ff5cd6)' }
 		];
 
-		// Normalized shared-screen virtual arena bounds (identical coordinates on phones & desktops)
+		const SHAPES = [
+			{ id: 'menger',     name: 'Voxel Cube',  tag: 'CUBE',    unlockCubes: 0 },
+			{ id: 'cuboid',     name: 'Monolith',    tag: 'CUBOID',  unlockCubes: 25 },
+			{ id: 'pyramid',    name: 'Pyramid',     tag: 'PYRAMID', unlockCubes: 75 },
+			{ id: 'octa',       name: 'Diamond',     tag: 'OCTA',    unlockCubes: 150 },
+			{ id: 'cone',       name: 'Spire Cone',  tag: 'CONE',    unlockCubes: 250 },
+			{ id: 'sphere',     name: 'Geo Sphere',  tag: 'SPHERE',  unlockCubes: 400 },
+			{ id: 'hemi',       name: 'Dome',        tag: 'HEMI',    unlockCubes: 600 },
+			{ id: 'star',       name: 'Shuriken 3D', tag: 'STAR',    unlockCubes: 850 },
+			{ id: 'hex_poly',   name: 'Hex Prism',   tag: 'POLYGON', unlockCubes: 1100 }
+		];
+
+		const COLOR_SCHEMES = [
+			{
+				id: 'classic', name: 'Classic Arcade', unlockCubes: 0,
+				colors: [
+					{ r: 0x67, g: 0xd7, b: 0xf0 },
+					{ r: 0xa6, g: 0xe0, b: 0x2c },
+					{ r: 0xfe, g: 0x95, b: 0x22 }
+				],
+				bg: 'radial-gradient(ellipse at top, #335476 0%, #2c3f51 55%, #262e36 100%)'
+			},
+			{
+				id: 'neon', name: 'Cyber Neon', unlockCubes: 60,
+				colors: [
+					{ r: 0xff, g: 0x2a, b: 0xa4 },
+					{ r: 0x00, g: 0xf5, b: 0xd4 },
+					{ r: 0xfe, g: 0xe4, b: 0x40 }
+				],
+				bg: 'radial-gradient(ellipse at top, #2d1b4e 0%, #1b1635 55%, #110f22 100%)'
+			},
+			{
+				id: 'sakura', name: 'Sakura Dusk', unlockCubes: 180,
+				colors: [
+					{ r: 0xff, g: 0x9e, b: 0xbb },
+					{ r: 0xff, g: 0x6b, b: 0x6b },
+					{ r: 0xc7, g: 0x92, b: 0xea }
+				],
+				bg: 'radial-gradient(ellipse at top, #4a2c44 0%, #312236 55%, #1e1824 100%)'
+			},
+			{
+				id: 'inferno', name: 'Magma Forge', unlockCubes: 350,
+				colors: [
+					{ r: 0xff, g: 0x3b, b: 0x30 },
+					{ r: 0xff, g: 0x8c, b: 0x00 },
+					{ r: 0xff, g: 0xd6, b: 0x0a }
+				],
+				bg: 'radial-gradient(ellipse at top, #54221b 0%, #331918 55%, #1d1213 100%)'
+			},
+			{
+				id: 'glacier', name: 'Arctic Frost', unlockCubes: 550,
+				colors: [
+					{ r: 0x90, g: 0xe0, b: 0xef },
+					{ r: 0x72, g: 0xef, b: 0xdd },
+					{ r: 0xd6, g: 0xe4, b: 0xf0 }
+				],
+				bg: 'radial-gradient(ellipse at top, #1f485e 0%, #1c3545 55%, #13212b 100%)'
+			},
+			{
+				id: 'mono', name: 'Brutalist Mono', unlockCubes: 800,
+				colors: [
+					{ r: 0xf2, g: 0xf2, b: 0xf2 },
+					{ r: 0xb8, g: 0xbe, b: 0xc7 },
+					{ r: 0x7a, g: 0x82, b: 0x8e }
+				],
+				bg: 'radial-gradient(ellipse at top, #2b2d30 0%, #1c1e21 55%, #101113 100%)'
+			}
+		];
+
+		// Normalized shared-screen virtual arena (identical coordinates on phones & desktops)
 		const SHARED_ARENA_HALF_W = 225;
 		const SHARED_ARENA_HALF_H = 470;
+		const MAX_FRAGS = 160;
+		const MAX_SPARKS = 180;
 
 		const getDifficultySpeed = (elapsedOverride = null) => {
 			if (!isInGame()) return 1;
-			const ms = elapsedOverride !== null ? elapsedOverride : getMatchElapsedMs();
+			const ms = Math.max(0, elapsedOverride !== null ? elapsedOverride : getMatchElapsedMs());
 			const timeRamp = ms / 150000;
 			const cutRamp = isOnlineMpMode() ? 0 : (state.game.cubeCount * 0.0038);
 			return clamp(1 + timeRamp + cutRamp, 1, 1.85);
@@ -828,7 +948,7 @@
 		const baseMinPointerSpeed = 56;
 		const hitDampening = 0.1;
 		const backboardZ = -400;
-		const shadowColor = '#262e36';
+		const shadowColor = 'rgba(18, 22, 28, 0.72)';
 		const airDrag = 0.022;
 		const gravity = 0.3;
 		const sparkThickness = 2.4;
@@ -869,7 +989,7 @@
 		const MENU_MAIN   = 'MENU_MAIN';
 		const MENU_PLAY   = 'MENU_PLAY';
 		const MENU_AI     = 'MENU_AI';
-		const MENU_BLADES = 'MENU_BLADES';
+		const MENU_THEMES = 'MENU_THEMES';
 		const MENU_AUTH   = 'MENU_AUTH';
 		const MENU_LB     = 'MENU_LB';
 		const MENU_MP     = 'MENU_MP';
@@ -886,6 +1006,8 @@
 				bestUnlimited: 0,
 				totalCubes: 0,
 				bladeId: 'ice',
+				shapeId: 'menger',
+				schemeId: 'classic',
 				pendingSync: false,
 				localLeaderboard: { timed: [], unlimited: [] }
 			};
@@ -897,6 +1019,9 @@
 					if (!Array.isArray(parsed.localLeaderboard.timed)) parsed.localLeaderboard.timed = [];
 					if (!Array.isArray(parsed.localLeaderboard.unlimited)) parsed.localLeaderboard.unlimited = [];
 					if (!parsed.username) parsed.pendingSync = false;
+					if (!SHAPES.some(s => s.id === parsed.shapeId)) parsed.shapeId = 'menger';
+					if (!COLOR_SCHEMES.some(c => c.id === parsed.schemeId)) parsed.schemeId = 'classic';
+					if (!BLADES.some(b => b.id === parsed.bladeId)) parsed.bladeId = 'ice';
 					return parsed;
 				}
 			} catch (e) {}
@@ -956,13 +1081,17 @@
 			inFlight: false,
 			flushRequested: false,
 			lastEventId: 0,
+			lastSlashId: 0,
 			serverOffsetMs: 0,
 			outgoingQueue: [],
+			pendingSlash: null,
+			slashSendCooldown: 0,
 			arenaSeed: 12345,
 			arenaColors: ['RED', 'BLUE'],
 			sharedSpawnIndex: 0,
-			nextSharedSpawnMs: 700,
+			nextSharedSpawnMs: 500,
 			consumedUids: new Set(),
+			pendingBounces: new Map(), // uid -> bounce op (for early bounces before local spawn)
 			pendingDrops: [],
 			pendingSuperSpawns: [],
 			pendingPrismSpawn: false,
@@ -988,15 +1117,24 @@
 		const isChaosMode    = () => state.game.mode === GAME_MODE_MP_CHAOS || state.game.mode === GAME_MODE_AI_CHAOS;
 		const isPaused       = () => state.menus.active === MENU_PAUSE;
 
+		function getServerNow() {
+			return Date.now() + mp.serverOffsetMs;
+		}
+
+		// Can be negative during the 3-second synced countdown!
 		function getMatchElapsedMs() {
 			if (isOnlineMpMode() && mp.room && mp.room.startedAt > 0) {
-				return Math.max(0, (Date.now() + mp.serverOffsetMs) - mp.room.startedAt);
+				return getServerNow() - mp.room.startedAt;
 			}
 			return state.game.elapsedMs;
 		}
 
-		function getActiveBlade() {
-			return BLADES.find(b => b.id === profile.bladeId) || BLADES[0];
+		function getActiveBlade()  { return BLADES.find(b => b.id === profile.bladeId) || BLADES[0]; }
+		function getActiveShape()  { return SHAPES.find(s => s.id === profile.shapeId) || SHAPES[0]; }
+		function getActiveScheme() { return COLOR_SCHEMES.find(c => c.id === profile.schemeId) || COLOR_SCHEMES[0]; }
+
+		function applyBackgroundTheme() {
+			document.body.style.backgroundImage = getActiveScheme().bg;
 		}
 
 		function hashFloat(seed, index, salt) {
@@ -1065,7 +1203,7 @@
 
 		function addRemoteSlash(x, y, dx, dy, colorHex, label = '') {
 			const mag = Math.hypot(dx, dy) || 1;
-			const len = 78;
+			const len = 82;
 			const ux = (dx / mag) * len;
 			const uy = (dy / mag) * len;
 			remoteSlashes.push({
@@ -1075,8 +1213,18 @@
 				y2: y + uy * 0.55,
 				color: colorHex || '#ffffff',
 				label,
-				life: 320,
-				maxLife: 320
+				life: 330,
+				maxLife: 330
+			});
+		}
+
+		function addRemoteLineSlash(x1, y1, x2, y2, colorHex, label = '') {
+			remoteSlashes.push({
+				x1, y1, x2, y2,
+				color: colorHex || '#ffffff',
+				label,
+				life: 280,
+				maxLife: 280
 			});
 		}
 
@@ -1237,8 +1385,29 @@
 		const projectVertexTo = (v, target) => { const d = (cameraDistance * sceneScale) / (cameraDistance - v.z); target.x = v.x * d; target.y = v.y * d; };
 
 		// ============================================================================
-		// 3D MODELS & ENTITIES
+		// PROCEDURAL 3D SHAPE BUILDERS (9 UNLOCKABLE SHAPES)
 		// ============================================================================
+		function orientPolysOutward(model) {
+			const verts = model.vertices;
+			model.polys.forEach(p => {
+				const idx = p.vIndexes;
+				let cx = 0, cy = 0, cz = 0;
+				for (let i = 0; i < idx.length; i++) {
+					cx += verts[idx[i]].x; cy += verts[idx[i]].y; cz += verts[idx[i]].z;
+				}
+				cx /= idx.length; cy /= idx.length; cz /= idx.length;
+
+				const v1 = verts[idx[0]], v2 = verts[idx[1]], v3 = verts[idx[2]];
+				const ax = v1.x - v2.x, ay = v1.y - v2.y, az = v1.z - v2.z;
+				const bx = v1.x - v3.x, by = v1.y - v3.y, bz = v1.z - v3.z;
+				const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+				if (nx * cx + ny * cy + nz * cz < 0) {
+					p.vIndexes = idx.slice().reverse();
+				}
+			});
+			return model;
+		}
+
 		function makeCubeModel({ scale = 1 }) {
 			return {
 				vertices: [
@@ -1321,13 +1490,203 @@
 			return model;
 		}
 
-		const SHARED_TARGET_MODEL = optimizeModel(makeRecursiveCubeModel({
-			recursionLevel: 1, splitFn: mengerSpongeSplit, scale: targetRadius
-		}));
+		function makeCuboidModel(r) {
+			const sx = r * 0.72, sy = r * 1.32, sz = r * 0.72;
+			return orientPolysOutward({
+				vertices: [
+					{ x: -sx, y: -sy, z:  sz }, { x:  sx, y: -sy, z:  sz },
+					{ x:  sx, y:  sy, z:  sz }, { x: -sx, y:  sy, z:  sz },
+					{ x: -sx, y: -sy, z: -sz }, { x:  sx, y: -sy, z: -sz },
+					{ x:  sx, y:  sy, z: -sz }, { x: -sx, y:  sy, z: -sz }
+				],
+				polys: [
+					{ vIndexes: [0, 1, 2, 3] }, { vIndexes: [7, 6, 5, 4] },
+					{ vIndexes: [3, 2, 6, 7] }, { vIndexes: [4, 5, 1, 0] },
+					{ vIndexes: [5, 6, 2, 1] }, { vIndexes: [0, 3, 7, 4] }
+				]
+			});
+		}
+
+		function makePyramidModel(r) {
+			const b = r * 1.08, topY = -r * 1.25, botY = r * 0.78;
+			return orientPolysOutward({
+				vertices: [
+					{ x: 0, y: topY, z: 0 },
+					{ x: -b, y: botY, z:  b },
+					{ x:  b, y: botY, z:  b },
+					{ x:  b, y: botY, z: -b },
+					{ x: -b, y: botY, z: -b }
+				],
+				polys: [
+					{ vIndexes: [0, 1, 2] }, { vIndexes: [0, 2, 3] },
+					{ vIndexes: [0, 3, 4] }, { vIndexes: [0, 4, 1] },
+					{ vIndexes: [1, 4, 3, 2] }
+				]
+			});
+		}
+
+		function makeOctaModel(r) {
+			const s = r * 1.32;
+			return orientPolysOutward({
+				vertices: [
+					{ x: 0, y: -s, z: 0 }, { x: 0, y: s, z: 0 },
+					{ x: -s * 0.88, y: 0, z: 0 }, { x: s * 0.88, y: 0, z: 0 },
+					{ x: 0, y: 0, z: s * 0.88 }, { x: 0, y: 0, z: -s * 0.88 }
+				],
+				polys: [
+					{ vIndexes: [0, 4, 3] }, { vIndexes: [0, 3, 5] },
+					{ vIndexes: [0, 5, 2] }, { vIndexes: [0, 2, 4] },
+					{ vIndexes: [1, 3, 4] }, { vIndexes: [1, 5, 3] },
+					{ vIndexes: [1, 2, 5] }, { vIndexes: [1, 4, 2] }
+				]
+			});
+		}
+
+		function makeConeModel(r, segs = 10) {
+			const vertices = [{ x: 0, y: -r * 1.28, z: 0 }, { x: 0, y: r * 0.76, z: 0 }];
+			const polys = [];
+			for (let i = 0; i < segs; i++) {
+				const a = (i / segs) * TAU;
+				vertices.push({ x: Math.cos(a) * r * 1.05, y: r * 0.76, z: Math.sin(a) * r * 1.05 });
+			}
+			for (let i = 0; i < segs; i++) {
+				const cur = 2 + i;
+				const nxt = 2 + ((i + 1) % segs);
+				polys.push({ vIndexes: [0, cur, nxt] });
+				polys.push({ vIndexes: [1, nxt, cur] });
+			}
+			return orientPolysOutward({ vertices, polys });
+		}
+
+		function makeSphereModel(r, stacks = 5, slices = 8) {
+			const rad = r * 1.15;
+			const vertices = [{ x: 0, y: -rad, z: 0 }];
+			for (let st = 1; st < stacks; st++) {
+				const phi = (st / stacks) * Math.PI;
+				const y = -Math.cos(phi) * rad;
+				const ringR = Math.sin(phi) * rad;
+				for (let sl = 0; sl < slices; sl++) {
+					const th = (sl / slices) * TAU;
+					vertices.push({ x: Math.cos(th) * ringR, y, z: Math.sin(th) * ringR });
+				}
+			}
+			const botIdx = vertices.length;
+			vertices.push({ x: 0, y: rad, z: 0 });
+			const polys = [];
+
+			// Top cap
+			for (let sl = 0; sl < slices; sl++) {
+				const a = 1 + sl, b = 1 + ((sl + 1) % slices);
+				polys.push({ vIndexes: [0, a, b] });
+			}
+			// Middle quads
+			for (let st = 0; st < stacks - 2; st++) {
+				const r1 = 1 + st * slices;
+				const r2 = 1 + (st + 1) * slices;
+				for (let sl = 0; sl < slices; sl++) {
+					const nxt = (sl + 1) % slices;
+					polys.push({ vIndexes: [r1 + sl, r2 + sl, r2 + nxt, r1 + nxt] });
+				}
+			}
+			// Bottom cap
+			const lastRing = 1 + (stacks - 2) * slices;
+			for (let sl = 0; sl < slices; sl++) {
+				const a = lastRing + sl, b = lastRing + ((sl + 1) % slices);
+				polys.push({ vIndexes: [botIdx, b, a] });
+			}
+			return orientPolysOutward({ vertices, polys });
+		}
+
+		function makeHemisphereModel(r, stacks = 3, slices = 10) {
+			const rad = r * 1.24;
+			const yShift = rad * 0.38; // Keep origin (0,0,0) cleanly inside the dome
+			const vertices = [{ x: 0, y: -rad + yShift, z: 0 }];
+			for (let st = 1; st <= stacks; st++) {
+				const phi = (st / stacks) * (Math.PI * 0.5);
+				const y = -Math.cos(phi) * rad + yShift;
+				const ringR = Math.sin(phi) * rad;
+				for (let sl = 0; sl < slices; sl++) {
+					const th = (sl / slices) * TAU;
+					vertices.push({ x: Math.cos(th) * ringR, y, z: Math.sin(th) * ringR });
+				}
+			}
+			const capCenterIdx = vertices.length;
+			vertices.push({ x: 0, y: yShift, z: 0 });
+			const polys = [];
+
+			for (let sl = 0; sl < slices; sl++) {
+				polys.push({ vIndexes: [0, 1 + sl, 1 + ((sl + 1) % slices)] });
+			}
+			for (let st = 0; st < stacks - 1; st++) {
+				const r1 = 1 + st * slices, r2 = 1 + (st + 1) * slices;
+				for (let sl = 0; sl < slices; sl++) {
+					const nxt = (sl + 1) % slices;
+					polys.push({ vIndexes: [r1 + sl, r2 + sl, r2 + nxt, r1 + nxt] });
+				}
+			}
+			const baseRing = 1 + (stacks - 1) * slices;
+			for (let sl = 0; sl < slices; sl++) {
+				polys.push({ vIndexes: [capCenterIdx, baseRing + ((sl + 1) % slices), baseRing + sl] });
+			}
+			return orientPolysOutward({ vertices, polys });
+		}
+
+		function makeStarModel(r) {
+			const outerR = r * 1.38, innerR = r * 0.56, depthZ = r * 0.48;
+			const vertices = [{ x: 0, y: 0, z: depthZ }, { x: 0, y: 0, z: -depthZ }];
+			const pts = 10;
+			for (let i = 0; i < pts; i++) {
+				const a = (i / pts) * TAU - Math.PI / 2;
+				const rad = i % 2 === 0 ? outerR : innerR;
+				vertices.push({ x: Math.cos(a) * rad, y: Math.sin(a) * rad, z: 0 });
+			}
+			const polys = [];
+			for (let i = 0; i < pts; i++) {
+				const cur = 2 + i, nxt = 2 + ((i + 1) % pts);
+				polys.push({ vIndexes: [0, cur, nxt] });
+				polys.push({ vIndexes: [1, nxt, cur] });
+			}
+			return orientPolysOutward({ vertices, polys });
+		}
+
+		function makeHexPrismModel(r) {
+			const sides = 6, rad = r * 1.12, h = r * 0.85;
+			const vertices = [{ x: 0, y: -h, z: 0 }, { x: 0, y: h, z: 0 }];
+			for (let i = 0; i < sides; i++) {
+				const a = (i / sides) * TAU;
+				vertices.push({ x: Math.cos(a) * rad, y: -h, z: Math.sin(a) * rad });
+			}
+			for (let i = 0; i < sides; i++) {
+				const a = (i / sides) * TAU;
+				vertices.push({ x: Math.cos(a) * rad, y: h, z: Math.sin(a) * rad });
+			}
+			const polys = [];
+			for (let i = 0; i < sides; i++) {
+				const nxt = (i + 1) % sides;
+				const t1 = 2 + i, t2 = 2 + nxt;
+				const b1 = 2 + sides + i, b2 = 2 + sides + nxt;
+				polys.push({ vIndexes: [0, t1, t2] });
+				polys.push({ vIndexes: [1, b2, b1] });
+				polys.push({ vIndexes: [t1, b1, b2, t2] });
+			}
+			return orientPolysOutward({ vertices, polys });
+		}
+
+		const SHAPE_MODELS = {
+			menger:   optimizeModel(makeRecursiveCubeModel({ recursionLevel: 1, splitFn: mengerSpongeSplit, scale: targetRadius })),
+			cuboid:   makeCuboidModel(targetRadius),
+			pyramid:  makePyramidModel(targetRadius),
+			octa:     makeOctaModel(targetRadius),
+			cone:     makeConeModel(targetRadius),
+			sphere:   makeSphereModel(targetRadius),
+			hemi:     makeHemisphereModel(targetRadius),
+			star:     makeStarModel(targetRadius),
+			hex_poly: makeHexPrismModel(targetRadius)
+		};
 		const SHARED_FRAG_MODEL = makeCubeModel({ scale: fragRadius });
 
 		class Entity {
-			constructor({ model, color, wireframe = false }) {
+			constructor({ model, color, wireframe = false, shapeId = 'menger' }) {
 				const vertices = cloneVertices(model.vertices);
 				const shadowVertices = cloneVertices(model.vertices);
 				const colorHex = colorToHex(color);
@@ -1349,8 +1708,15 @@
 					normalWorld: { x: 0, y: 0, z: 0 }
 				}));
 				this.projected = { x: 0, y: 0 };
-				this.model = model; this.vertices = vertices; this.polys = polys;
-				this.shadowVertices = shadowVertices; this.shadowPolys = shadowPolys;
+				this.model = model;
+				this.shapeId = shapeId;
+				this.color = color;
+				this.colorHex = colorHex;
+				this.wireframe = wireframe;
+				this.vertices = vertices;
+				this.polys = polys;
+				this.shadowVertices = shadowVertices;
+				this.shadowPolys = shadowPolys;
 				this.reset();
 			}
 			reset() {
@@ -1364,6 +1730,7 @@
 				this.kind = 'normal';
 				this.ownerColorName = null;
 				this.bouncedAt = 0;
+				this.lastSyncTs = 0;
 				this.hit = false;
 				this.health = 1;
 				this.maxHealth = 1;
@@ -1381,30 +1748,32 @@
 		}
 
 		// ============================================================================
-		// TARGETS, POOLING & SHARED-SCREEN SPAWNER
+		// STRING-KEYED TARGET & FRAGMENT POOLS (ZERO CRASHES ON CUSTOM THEMES)
 		// ============================================================================
 		const targets = [];
-		const targetPool = new Map(allColors.map(c => ([c, []])));
-		const targetWireframePool = new Map(allColors.map(c => ([c, []])));
+		const targetPools = new Map();
 		const AXIS_OPTIONS = [['x', 'y'], ['y', 'z'], ['z', 'x']];
 
 		const NEUTRAL_KINDS = new Set([
 			'slowmo', 'power_shatter', 'power_shield', 'power_frenzy', 'power_curse', 'power_surge', 'prism_boss'
 		]);
 
-		function acquireTarget(color, wireframe) {
-			const pool = wireframe ? targetWireframePool : targetPool;
-			let target = pool.get(color).pop();
+		function acquireTarget(color, wireframe, shapeOverride = null) {
+			const shapeId = shapeOverride || profile.shapeId || 'menger';
+			const hex = colorToHex(color);
+			const key = `${shapeId}|${hex}|${wireframe ? 1 : 0}`;
+			let list = targetPools.get(key);
+			if (!list) { list = []; targetPools.set(key, list); }
+			let target = list.pop();
 			if (!target) {
-				target = new Entity({ model: SHARED_TARGET_MODEL, color, wireframe });
-				target.color = color;
-				target.wireframe = wireframe;
+				const model = SHAPE_MODELS[shapeId] || SHAPE_MODELS.menger;
+				target = new Entity({ model, color, wireframe, shapeId });
 			}
 			return target;
 		}
 
 		function applyTargetStyle(target) {
-			const baseHex = colorToHex(target.color);
+			const baseHex = target.colorHex;
 			const darkHex = shadeColor(target.color, 0.4);
 			for (let p of target.polys) {
 				p.isPrism = (target.kind === 'prism_boss');
@@ -1434,9 +1803,52 @@
 
 		const returnTarget = target => {
 			target.reset();
-			(target.wireframe ? targetWireframePool : targetPool).get(target.color).push(target);
+			const key = `${target.shapeId}|${target.colorHex}|${target.wireframe ? 1 : 0}`;
+			let list = targetPools.get(key);
+			if (!list) { list = []; targetPools.set(key, list); }
+			if (list.length < 18) list.push(target);
 		};
 		function resetAllTargets() { while (targets.length) returnTarget(targets.pop()); }
+
+		// Kinematic step helper for shared-screen fast-forwarding
+		function advanceTargetKinematics(target, elapsedMs, diffMult) {
+			if (elapsedMs <= 0) return;
+			const capped = Math.min(elapsedMs, 1800);
+			const steps = Math.max(1, Math.round(capped / 16.6667));
+			const dt = (capped / steps) / 16.6667;
+			const phys = dt * (0.75 + 0.25 * diffMult);
+			const leftB = -SHARED_ARENA_HALF_W, rightB = SHARED_ARENA_HALF_W;
+			const ceil = -SHARED_ARENA_HALF_H - 95;
+			for (let s = 0; s < steps; s++) {
+				target.x += target.xD * phys;
+				target.y += target.yD * phys;
+				if (target.y < ceil) { target.y = ceil; target.yD = 0; }
+				if (target.x < leftB) { target.x = leftB; target.xD *= -0.48; }
+				else if (target.x > rightB) { target.x = rightB; target.xD *= -0.48; }
+				target.yD += gravity * phys;
+				target.rotateX += target.rotateXD * phys;
+				target.rotateY += target.rotateYD * phys;
+				target.rotateZ += target.rotateZD * phys;
+			}
+			target.transform();
+			target.project();
+		}
+
+		function applyRemoteBounceToTarget(t, ev) {
+			if (ev.ts && ev.ts < t.lastSyncTs) return;
+			t.lastSyncTs = ev.ts || Date.now();
+			const lagMs = isOnlineMpMode() && ev.ts ? clamp(getServerNow() - ev.ts, 0, 520) : 0;
+			if (typeof ev.x === 'number') t.x = ev.x;
+			if (typeof ev.y === 'number') t.y = ev.y;
+			if (typeof ev.z === 'number') t.z = ev.z;
+			if (typeof ev.xD === 'number') t.xD = ev.xD;
+			if (typeof ev.yD === 'number') t.yD = ev.yD;
+			if (typeof ev.health === 'number') { t.health = Math.min(t.health, ev.health); updateTargetStroke(t); }
+			t.rotateXD += 0.22; t.rotateYD += 0.22;
+			t.bouncedAt = performance.now();
+			if (lagMs > 16) advanceTargetKinematics(t, lagMs, getDifficultySpeed());
+			else { t.transform(); t.project(); }
+		}
 
 		// Solo / Background Menu spawner
 		const spawnSoloTarget = (() => {
@@ -1451,7 +1863,8 @@
 			const spinnerSpawner = makeSpawner({ chance: 0.14, cooldownPerSpawn: 9500,  maxSpawns: 1 });
 
 			return function(centerX, centerY) {
-				let color = pickOne([BLUE, GREEN, ORANGE]);
+				const schemeColors = getActiveScheme().colors;
+				let color = pickOne(schemeColors);
 				let wireframe = false, health = 1, maxHealth = 3, kind = 'normal';
 				const inPlay = isInGame();
 
@@ -1485,7 +1898,7 @@
 				const spawnRadius = Math.min(centerX * 0.78, 400);
 				const spdMult = getDifficultySpeed();
 				target.x = Math.random() * spawnRadius * 2 - spawnRadius;
-				target.y = centerY + targetHitRadius * 1.4;
+				target.y = centerY + targetHitRadius * 1.3;
 				target.z = Math.random() * targetRadius * 2 - targetRadius;
 				target.xD = Math.random() * (target.x * -2 / 120);
 				target.yD = -20 - (spdMult - 1) * 2.2;
@@ -1504,8 +1917,8 @@
 			};
 		})();
 
-		// Deterministic Shared-Screen Spawner (identical coordinates & UIDs across all screens)
-		function spawnSharedCube(idx, spawnTimeMs) {
+		// Deterministic Shared-Screen Spawner (with kinematic fast-forward & early bounce replay!)
+		function spawnSharedCube(idx, spawnTimeMs, currentMatchElapsedMs) {
 			const uid = 'c_' + idx;
 			if (mp.consumedUids.has(uid)) return;
 			if (targets.some(t => t.uid === uid)) return;
@@ -1530,10 +1943,10 @@
 				color = COLOR_BY_NAME[colName] || RED;
 				ownerColorName = color.name;
 			} else {
-				color = [BLUE, GREEN, ORANGE][Math.floor(hashFloat(seed, idx, 11) * 3)];
+				const sc = getActiveScheme().colors;
+				color = sc[Math.floor(hashFloat(seed, idx, 11) * sc.length)];
 			}
 
-			// Deterministic neutral special cubes
 			if (isTimedMode() && idx > 4 && idx % 11 === 0) {
 				kind = 'time_fortified'; color = GOLD; health = 3; maxHealth = 3; ownerColorName = null;
 			} else if (idx > 6 && idx % 17 === 0) {
@@ -1572,13 +1985,24 @@
 			if (axes[0] === 'x') target.rotateXD = s1; else if (axes[0] === 'y') target.rotateYD = s1; else target.rotateZD = s1;
 			if (axes[1] === 'x') target.rotateXD = s2; else if (axes[1] === 'y') target.rotateYD = s2; else target.rotateZD = s2;
 
+			// Fast-forward by exact spawn lag so all screens align to the pixel
+			const lagMs = currentMatchElapsedMs - spawnTimeMs;
+			if (lagMs > 16) advanceTargetKinematics(target, lagMs, spdMult);
+
+			// Replay any bounce that arrived before this cube spawned locally
+			if (mp.pendingBounces.has(uid)) {
+				const pendingEv = mp.pendingBounces.get(uid);
+				mp.pendingBounces.delete(uid);
+				applyRemoteBounceToTarget(target, pendingEv);
+			}
+
 			targets.push(target);
 		}
 
 		function spawnSharedSuperCube(spec) {
 			if (mp.consumedUids.has(spec.uid) || targets.some(t => t.uid === spec.uid)) return;
 			const col = COLOR_BY_NAME[spec.targetColor] || RED;
-			const t = acquireTarget(col, false);
+			const t = acquireTarget(col, false, 'menger');
 			t.uid = spec.uid;
 			t.kind = 'super_chaos';
 			t.ownerColorName = spec.targetColor;
@@ -1594,15 +2018,24 @@
 			t.yD = typeof spec.yD === 'number' ? spec.yD : -21.5;
 			t.rotateXD = 0.05;
 			t.rotateYD = 0.07;
+
+			if (spec.ts && isOnlineMpMode()) {
+				const lagMs = clamp(getServerNow() - spec.ts, 0, 1200);
+				if (lagMs > 16) advanceTargetKinematics(t, lagMs, getDifficultySpeed());
+			}
+			if (mp.pendingBounces.has(spec.uid)) {
+				const pendingEv = mp.pendingBounces.get(spec.uid);
+				mp.pendingBounces.delete(spec.uid);
+				applyRemoteBounceToTarget(t, pendingEv);
+			}
 			targets.push(t);
 		}
 
 		// ============================================================================
-		// FRAGMENTS & SPARKS
+		// FRAGMENTS & SPARKS (CAPPED FOR 60 FPS)
 		// ============================================================================
 		const frags = [];
-		const fragPool = new Map(allColors.map(c => ([c, []])));
-		const fragWireframePool = new Map(allColors.map(c => ([c, []])));
+		const fragPools = new Map();
 
 		const createBurst = (() => {
 			const basePositions = mengerSpongeSplit({ x: 0, y: 0, z: 0 }, fragRadius * 2);
@@ -1612,11 +2045,12 @@
 			const posNormals = cloneVertices(baseNormals);
 
 			function getFrag(target) {
-				const pool = target.wireframe ? fragWireframePool : fragPool;
-				let frag = pool.get(target.color).pop();
+				const key = `${target.colorHex}|${target.wireframe ? 1 : 0}`;
+				let list = fragPools.get(key);
+				if (!list) { list = []; fragPools.set(key, list); }
+				let frag = list.pop();
 				if (!frag) {
-					frag = new Entity({ model: SHARED_FRAG_MODEL, color: target.color, wireframe: target.wireframe });
-					frag.color = target.color; frag.wireframe = target.wireframe;
+					frag = new Entity({ model: SHARED_FRAG_MODEL, color: target.color, wireframe: target.wireframe, shapeId: 'frag' });
 				}
 				return frag;
 			}
@@ -1627,7 +2061,9 @@
 				transformVertices(basePositions, prevPositions, target.x - target.xD, target.y - target.yD, target.z - target.zD, target.rotateX - target.rotateXD, target.rotateY - target.rotateYD, target.rotateZ - target.rotateZD, sc, sc, sc);
 				transformVertices(baseNormals, posNormals, 0, 0, 0, target.rotateX, target.rotateY, target.rotateZ, 1, 1, 1);
 
-				for (let i = 0; i < basePositions.length; i++) {
+				const step = frags.length > 90 ? 2 : 1; // Adaptive density for smooth mobile 60fps
+				for (let i = 0; i < basePositions.length; i += step) {
+					if (frags.length >= MAX_FRAGS) break;
 					const pos = positions[i], prev = prevPositions[i], n = posNormals[i];
 					const vx = pos.x - prev.x, vy = pos.y - prev.y, vz = pos.z - prev.z;
 					const frag = getFrag(target);
@@ -1645,11 +2081,15 @@
 
 		const returnFrag = frag => {
 			frag.reset();
-			(frag.wireframe ? fragWireframePool : fragPool).get(frag.color).push(frag);
+			const key = `${frag.colorHex}|${frag.wireframe ? 1 : 0}`;
+			let list = fragPools.get(key);
+			if (!list) { list = []; fragPools.set(key, list); }
+			if (list.length < 40) list.push(frag);
 		};
 
 		const sparks = [], sparkPool = [];
 		function addSpark(x, y, xD, yD, color = null) {
+			if (sparks.length >= MAX_SPARKS) return;
 			const s = sparkPool.pop() || {};
 			s.x = x + xD * 0.5; s.y = y + yD * 0.5;
 			s.xD = xD; s.yD = yD;
@@ -1700,6 +2140,9 @@
 		const slowmoBarNode      = $('.slowmo__bar');
 		const colorBannerNode    = $('#colorBanner');
 		const spectateBannerNode = $('#spectateBanner');
+		const countdownOverlay   = $('#countdownOverlay');
+		const countdownNumNode   = $('#countdownNum');
+		const countdownSubNode   = $('#countdownSub');
 		const buffShatterNode    = $('#buffShatter');
 		const buffShieldNode     = $('#buffShield');
 		const buffFrenzyNode     = $('#buffFrenzy');
@@ -1878,8 +2321,9 @@
 			mp.arenaSeed = Math.floor(Math.random() * 2147483647);
 			mp.arenaColors = PLAYER_COLOR_NAMES.slice(0, count + 1);
 			mp.sharedSpawnIndex = 0;
-			mp.nextSharedSpawnMs = 600;
+			mp.nextSharedSpawnMs = 550;
 			mp.consumedUids.clear();
+			mp.pendingBounces.clear();
 			mp.pendingDrops = [];
 			mp.pendingSuperSpawns = [];
 			mp.pendingPrismSpawn = false;
@@ -1957,7 +2401,7 @@
 						prismBannerNode.classList.remove('active');
 						const alive = getArenaPlayers().filter(p => p.alive);
 						if (alive.length > 1) {
-							alive.sort((a, b) => a.prismDmg - b.prismDmg);
+							alive.sort((a, b) => (a.prismDmg - b.prismDmg) || (a.score - b.score) || (Math.random() - 0.5));
 							const loser = alive[0];
 							if (loser.isMe) {
 								state.game.eliminated = true;
@@ -2123,6 +2567,7 @@
 			prismBannerNode.classList.remove('active');
 			colorBannerNode.classList.remove('active');
 			spectateBannerNode.classList.remove('active');
+			countdownOverlay.classList.remove('active');
 			mpHudNode.classList.remove('active');
 			chaosHudNode.classList.remove('active');
 			saveProfile();
@@ -2133,18 +2578,20 @@
 				: `Winner: ${winnerName} (AI LVL ${ai.level})`;
 			$('.final-score-lbl').textContent = formatNumber(state.game.score);
 			$('.high-score-lbl').textContent = `Cubes: ${state.game.cubeCount} • Peak Speed: ${getDifficultySpeed().toFixed(2)}x`;
+			$('.play-again-btn').textContent = 'PLAY AGAIN';
+			$('.play-again-btn').disabled = false;
 			setActiveMenu(MENU_SCORE);
 		}
 
 		// ============================================================================
-		// MENUS & UI CONTROLLERS
+		// MENUS & THEMES STUDIO (BLADES + 3D SHAPES + COLOR SCHEMES)
 		// ============================================================================
 		const menuContainerNode = $('.menus');
 		const MENU_NODES = {
 			[MENU_MAIN]:   $('.menu--main'),
 			[MENU_PLAY]:   $('.menu--play'),
 			[MENU_AI]:     $('.menu--ai'),
-			[MENU_BLADES]: $('.menu--blades'),
+			[MENU_THEMES]: $('.menu--themes'),
 			[MENU_AUTH]:   $('.menu--auth'),
 			[MENU_LB]:     $('.menu--lb'),
 			[MENU_MP]:     $('.menu--mp'),
@@ -2162,40 +2609,103 @@
 				colorBannerNode.classList.remove('active');
 				prismBannerNode.classList.remove('active');
 				spectateBannerNode.classList.remove('active');
+				countdownOverlay.classList.remove('active');
 			}
 			menuContainerNode.classList.toggle('has-active', isMenuVisible());
 			menuContainerNode.classList.toggle('interactive-mode', isMenuVisible() && pointerIsDown);
 
-			if (state.menus.active === MENU_BLADES) renderBladesMenu();
+			if (state.menus.active === MENU_THEMES) renderThemesMenu();
 			if (state.menus.active === MENU_AUTH) renderAuthMenu();
 		}
 
 		function setActiveMenu(menu) { state.menus.active = menu; renderMenus(); }
 
-		function renderBladesMenu() {
-			$('#bladeCubesLbl').textContent = `Total Cubes Smashed: ${formatNumber(profile.totalCubes)}`;
-			const grid = $('#bladeGrid');
+		let activeThemeTab = 'blades'; // 'blades' | 'shapes' | 'colors'
+
+		function renderThemesMenu() {
+			$('#themeCubesLbl').textContent = `Total Smashed: ${formatNumber(profile.totalCubes)}`;
+			$('#tabBladesBtn').classList.toggle('primary', activeThemeTab === 'blades');
+			$('#tabShapesBtn').classList.toggle('primary', activeThemeTab === 'shapes');
+			$('#tabColorsBtn').classList.toggle('primary', activeThemeTab === 'colors');
+
+			const grid = $('#themeGrid');
 			grid.innerHTML = '';
-			BLADES.forEach(blade => {
-				const unlocked = profile.totalCubes >= blade.unlockCubes;
-				const card = document.createElement('div');
-				card.className = `blade-card ${profile.bladeId === blade.id ? 'selected' : ''} ${unlocked ? '' : 'locked'}`;
-				card.innerHTML = `
-					<div>${blade.name}</div>
-					<div class="blade-swatch" style="background:${blade.swatch};"></div>
-					<div style="font-size:10px;opacity:0.75;">${unlocked ? (profile.bladeId === blade.id ? 'EQUIPPED' : 'TAP TO EQUIP') : `Unlock: ${blade.unlockCubes} cubes`}</div>
-				`;
-				card.addEventListener('click', () => {
-					if (!unlocked) { showToast(`Smash ${blade.unlockCubes - profile.totalCubes} more cubes to unlock!`); return; }
-					profile.bladeId = blade.id;
-					saveProfile();
-					renderBladesMenu();
-					showToast(`Equipped ${blade.name}`);
+
+			if (activeThemeTab === 'blades') {
+				$('#themeHintLbl').textContent = 'Swipe anywhere behind menu to test your blade trail!';
+				BLADES.forEach(blade => {
+					const unlocked = profile.totalCubes >= blade.unlockCubes;
+					const selected = profile.bladeId === blade.id;
+					const card = document.createElement('div');
+					card.className = `theme-card ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}`;
+					card.innerHTML = `
+						<div>${blade.name}</div>
+						<div class="blade-swatch" style="background:${blade.swatch};"></div>
+						<div style="font-size:10px;opacity:0.75;">${unlocked ? (selected ? 'EQUIPPED' : 'TAP TO EQUIP') : `Unlock: ${blade.unlockCubes}`}</div>
+					`;
+					card.addEventListener('click', () => {
+						if (!unlocked) { showToast(`Smash ${blade.unlockCubes - profile.totalCubes} more to unlock!`); return; }
+						profile.bladeId = blade.id;
+						saveProfile();
+						renderThemesMenu();
+						showToast(`Equipped ${blade.name}`);
+					});
+					grid.appendChild(card);
 				});
-				grid.appendChild(card);
-			});
+			} else if (activeThemeTab === 'shapes') {
+				$('#themeHintLbl').textContent = 'Changes all 3D target shapes in Solo, AI & MP!';
+				SHAPES.forEach(sh => {
+					const unlocked = profile.totalCubes >= sh.unlockCubes;
+					const selected = profile.shapeId === sh.id;
+					const card = document.createElement('div');
+					card.className = `theme-card ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}`;
+					card.innerHTML = `
+						<div>${sh.name}</div>
+						<div class="shape-badge">${sh.tag}</div>
+						<div style="font-size:10px;opacity:0.75;">${unlocked ? (selected ? 'EQUIPPED' : 'TAP TO EQUIP') : `Unlock: ${sh.unlockCubes}`}</div>
+					`;
+					card.addEventListener('click', () => {
+						if (!unlocked) { showToast(`Smash ${sh.unlockCubes - profile.totalCubes} more to unlock!`); return; }
+						profile.shapeId = sh.id;
+						saveProfile();
+						resetAllTargets(); // Immediate live preview behind menu
+						renderThemesMenu();
+						showToast(`Shape set to ${sh.name}`);
+					});
+					grid.appendChild(card);
+				});
+			} else {
+				$('#themeHintLbl').textContent = 'Changes arena palette & target colors (Colored MP keeps player colors).';
+				COLOR_SCHEMES.forEach(sc => {
+					const unlocked = profile.totalCubes >= sc.unlockCubes;
+					const selected = profile.schemeId === sc.id;
+					const card = document.createElement('div');
+					card.className = `theme-card ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}`;
+					const dots = sc.colors.map(c => `<span class="scheme-dot" style="background:${colorToHex(c)};"></span>`).join('');
+					card.innerHTML = `
+						<div>${sc.name}</div>
+						<div class="scheme-dots">${dots}</div>
+						<div style="font-size:10px;opacity:0.75;">${unlocked ? (selected ? 'EQUIPPED' : 'TAP TO EQUIP') : `Unlock: ${sc.unlockCubes}`}</div>
+					`;
+					card.addEventListener('click', () => {
+						if (!unlocked) { showToast(`Smash ${sc.unlockCubes - profile.totalCubes} more to unlock!`); return; }
+						profile.schemeId = sc.id;
+						saveProfile();
+						applyBackgroundTheme();
+						resetAllTargets(); // Immediate live preview behind menu
+						renderThemesMenu();
+						showToast(`Theme set to ${sc.name}`);
+					});
+					grid.appendChild(card);
+				});
+			}
 		}
 
+		handleClick($('#tabBladesBtn'), () => { activeThemeTab = 'blades'; renderThemesMenu(); });
+		handleClick($('#tabShapesBtn'), () => { activeThemeTab = 'shapes'; renderThemesMenu(); });
+		handleClick($('#tabColorsBtn'), () => { activeThemeTab = 'colors'; renderThemesMenu(); });
+
+		// Auth Menu
 		let authMode = 'signup';
 		function renderAuthMenu() {
 			if (profile.username) {
@@ -2326,7 +2836,7 @@
 		});
 
 		// ============================================================================
-		// SHARED-SCREEN ONLINE MULTIPLAYER CLIENT (ADAPTIVE LOW-LAG SYNC)
+		// SHARED-SCREEN ONLINE MULTIPLAYER CLIENT (V4 AUTHORITATIVE SYNC)
 		// ============================================================================
 		function getPlayerName() {
 			if (profile.username) return profile.username;
@@ -2368,7 +2878,7 @@
 				: `Waiting for ${mp.room.host} to start...`;
 		}
 
-		function scheduleMpPoll(delayMs = 240) {
+		function scheduleMpPoll(delayMs = 220) {
 			stopMpPolling();
 			if (!mp.room) return;
 			mp.pollTimeout = setTimeout(pollMpRoom, delayMs);
@@ -2379,7 +2889,51 @@
 		function flushMpSync() {
 			if (!mp.room || !mp.inMatch) return;
 			if (mp.inFlight) { mp.flushRequested = true; return; }
-			scheduleMpPoll(40);
+			scheduleMpPoll(35);
+		}
+
+		function leaveCurrentMpRoom() {
+			if (!mp.room) return;
+			const code = mp.room.code;
+			mp.reqSeq++;
+			stopMpPolling();
+			mp.room = null;
+			mp.inMatch = false;
+			mp.matchId = 0;
+			apiCall({ action: 'mp_leave', code, clientId: CLIENT_ID });
+		}
+
+		function reconcileCubeOps(cubeOps) {
+			if (!cubeOps) return;
+			Object.keys(cubeOps).forEach(uid => {
+				const op = cubeOps[uid];
+				if (!op) return;
+
+				if (op.op === 'break') {
+					mp.consumedUids.add(uid);
+					mp.pendingBounces.delete(uid);
+					mp.pendingDrops = mp.pendingDrops.filter(d => d.uid !== uid);
+					const idx = targets.findIndex(item => item.uid === uid);
+					if (idx !== -1) {
+						const t = targets[idx];
+						createBurst(t, 1.1);
+						targets.splice(idx, 1);
+						returnTarget(t);
+					}
+				} else if (op.op === 'spawn_super') {
+					if (!mp.consumedUids.has(uid) && !targets.some(item => item.uid === uid)) {
+						spawnSharedSuperCube(op);
+					}
+				} else if (op.op === 'bounce' && op.fromId !== CLIENT_ID) {
+					const t = targets.find(item => item.uid === uid);
+					if (t) {
+						if ((op.ts || 0) > t.lastSyncTs) applyRemoteBounceToTarget(t, op);
+					} else if (!mp.consumedUids.has(uid)) {
+						// Save bounce to replay the instant this cube spawns locally
+						mp.pendingBounces.set(uid, op);
+					}
+				}
+			});
 		}
 
 		async function pollMpRoom() {
@@ -2390,7 +2944,9 @@
 			const reqSentAt = Date.now();
 
 			const activeInMatch = mp.inMatch && isInGame() && isOnlineMpMode() && mp.matchId > 0;
-			const outgoing = activeInMatch ? mp.outgoingQueue.splice(0, 12) : [];
+			const outgoing = activeInMatch ? mp.outgoingQueue.splice(0, 14) : [];
+			const slash = activeInMatch ? mp.pendingSlash : null;
+			mp.pendingSlash = null;
 
 			const payload = {
 				action: 'mp_sync',
@@ -2398,6 +2954,7 @@
 				clientId: CLIENT_ID,
 				username: getPlayerName(),
 				sinceEventId: mp.lastEventId,
+				sinceSlashId: mp.lastSlashId,
 				inMatch: activeInMatch,
 				matchId: mp.matchId
 			};
@@ -2408,6 +2965,7 @@
 				payload.prismDmg = state.game.prismDmg;
 				payload.eliminated = state.game.eliminated;
 				payload.outgoing = outgoing;
+				if (slash) payload.slash = slash;
 			}
 
 			const res = await apiCall(payload);
@@ -2417,8 +2975,17 @@
 
 			if (!res.ok || !res.room) {
 				if (outgoing.length) mp.outgoingQueue.unshift(...outgoing);
-				scheduleMpPoll(res.retry ? 250 : 600);
+				scheduleMpPoll(res.retry ? 220 : 600);
 				return;
+			}
+
+			// Handle deduplicated cuts (if another player broke the same cube first)
+			if (Array.isArray(res.rejectedUids) && res.rejectedUids.length > 0 && activeInMatch) {
+				const n = res.rejectedUids.length;
+				state.game.cubeCount = Math.max(0, state.game.cubeCount - n);
+				state.game.score = Math.max(0, state.game.score - n * 10);
+				if (isChaosMode()) state.game.chaosCuts = Math.max(0, state.game.chaosCuts - n);
+				renderScoreHud();
 			}
 
 			if (res.serverTime) {
@@ -2426,11 +2993,11 @@
 				const estimatedOffset = res.serverTime - (Date.now() - rtt * 0.5);
 				mp.serverOffsetMs = mp.serverOffsetMs === 0
 					? estimatedOffset
-					: (mp.serverOffsetMs * 0.7 + estimatedOffset * 0.3);
+					: (mp.serverOffsetMs * 0.65 + estimatedOffset * 0.35);
 			}
 
 			if (mp.inMatch && res.room.status === 'waiting') {
-				scheduleMpPoll(240);
+				scheduleMpPoll(220);
 				return;
 			}
 
@@ -2440,19 +3007,21 @@
 
 			if (mp.room.status === 'waiting') {
 				renderMpLobby();
-				scheduleMpPoll(700);
+				scheduleMpPoll(650);
 			} else if (mp.room.status === 'playing') {
 				if (!mp.inMatch || mp.matchId !== mp.room.matchId) {
 					launchMpMatch(mp.room);
 				}
 				processRoomEvents(mp.room.events || []);
+				processRoomSlashes(mp.room.slashes || []);
+				reconcileCubeOps(mp.room.cubeOps);
 
-				if (mp.room.slowmoUntil && (Date.now() + mp.serverOffsetMs) < mp.room.slowmoUntil) {
-					slowmoRemaining = Math.max(slowmoRemaining, mp.room.slowmoUntil - (Date.now() + mp.serverOffsetMs));
+				if (mp.room.slowmoUntil && getServerNow() < mp.room.slowmoUntil) {
+					slowmoRemaining = Math.max(slowmoRemaining, mp.room.slowmoUntil - getServerNow());
 				}
 
 				if (mp.room.prismActive) {
-					const remSec = Math.max(0, (mp.room.prismEndsAt - (Date.now() + mp.serverOffsetMs)) / 1000);
+					const remSec = Math.max(0, (mp.room.prismEndsAt - getServerNow()) / 1000);
 					prismBannerNode.classList.add('active');
 					prismBannerNode.textContent = remSec > 0
 						? `PRISM BOSS ${remSec.toFixed(1)}s • YOUR DMG: ${state.game.prismDmg}`
@@ -2468,13 +3037,26 @@
 				}
 				renderMpRosterHud();
 				renderChaosHud();
-				scheduleMpPoll(mp.flushRequested || mp.outgoingQueue.length ? 80 : 240);
+				scheduleMpPoll(mp.flushRequested || mp.outgoingQueue.length ? 70 : 210);
 			} else if (mp.room.status === 'finished') {
-				stopMpPolling();
-				mp.inMatch = false;
-				prismBannerNode.classList.remove('active');
-				finishMpMatch(mp.room);
+				if (mp.inMatch) {
+					mp.inMatch = false;
+					prismBannerNode.classList.remove('active');
+					finishMpMatch(mp.room);
+				}
+				// Poll slowly on result screen so Guests catch an instant Host Rematch
+				scheduleMpPoll(1100);
 			}
+		}
+
+		function processRoomSlashes(slashes) {
+			slashes.forEach(sl => {
+				if (sl.id <= mp.lastSlashId) return;
+				mp.lastSlashId = sl.id;
+				if (sl.fromId === CLIENT_ID) return;
+				const col = (COLOR_BY_NAME[sl.fromColor] || BLUE).hex;
+				addRemoteLineSlash(sl.x1, sl.y1, sl.x2, sl.y2, col, sl.from);
+			});
 		}
 
 		function processRoomEvents(events) {
@@ -2486,22 +3068,18 @@
 				if (ev.type === 'bounce' && ev.fromId !== CLIENT_ID && ev.uid) {
 					const t = targets.find(item => item.uid === ev.uid);
 					if (t) {
-						if (typeof ev.x === 'number') t.x = lerp(t.x, ev.x, 0.72);
-						if (typeof ev.y === 'number') t.y = lerp(t.y, ev.y, 0.72);
-						if (typeof ev.xD === 'number') t.xD = ev.xD;
-						if (typeof ev.yD === 'number') t.yD = ev.yD;
-						if (typeof ev.health === 'number') { t.health = Math.min(t.health, ev.health); updateTargetStroke(t); }
-						t.rotateXD += 0.22; t.rotateYD += 0.22;
-						t.bouncedAt = performance.now();
-						t.transform(); t.project();
+						applyRemoteBounceToTarget(t, ev);
 						addRemoteSlash(t.projected.x, t.projected.y, ev.dx || 24, ev.dy || -18, fromHex, `${ev.from} KICK!`);
 						sparkBurst(t.projected.x, t.projected.y, 12, 15, fromHex);
 						if (t.ownerColorName === mp.myColor) {
 							showToast(`${ev.from} BOUNCED YOUR ${mp.myColor}!`, 950);
 						}
+					} else if (!mp.consumedUids.has(ev.uid)) {
+						mp.pendingBounces.set(ev.uid, ev);
 					}
 				} else if (ev.type === 'break' && ev.fromId !== CLIENT_ID && ev.uid) {
 					mp.consumedUids.add(ev.uid);
+					mp.pendingBounces.delete(ev.uid);
 					mp.pendingDrops = mp.pendingDrops.filter(d => d.uid !== ev.uid);
 					const idx = targets.findIndex(item => item.uid === ev.uid);
 					if (idx !== -1) {
@@ -2523,7 +3101,7 @@
 						uid: ev.uid || ('sup_' + ev.id),
 						targetColor: ev.targetColor,
 						power: ev.power || 1,
-						x: ev.x, xD: ev.xD, yD: ev.yD
+						x: ev.x, xD: ev.xD, yD: ev.yD, ts: ev.ts
 					});
 					if (ev.targetColor === mp.myColor) {
 						showToast(`WARNING! ${ev.from} SENT YOUR ${mp.myColor} SUPER CUBE!`, 2500);
@@ -2547,14 +3125,17 @@
 			mp.matchId = room.matchId;
 			mp.inMatch = true;
 			mp.lastEventId = 0;
+			mp.lastSlashId = 0;
 			mp.outgoingQueue = [];
+			mp.pendingSlash = null;
 			mp.arenaSeed = room.seed;
 			mp.arenaColors = Array.isArray(room.playerColors) && room.playerColors.length
 				? room.playerColors
 				: Object.values(room.players).map(p => p.color);
 			mp.sharedSpawnIndex = 0;
-			mp.nextSharedSpawnMs = 700;
+			mp.nextSharedSpawnMs = 450;
 			mp.consumedUids.clear();
+			mp.pendingBounces.clear();
 			mp.pendingDrops = [];
 			mp.pendingSuperSpawns = [];
 			mp.pendingPrismSpawn = false;
@@ -2564,36 +3145,58 @@
 
 			setActiveMenu(null);
 			resetGame();
-			showToast(
-				isColoredMode()
-					? `SHARED ARENA: SLICE ${mp.myColor} • BOUNCE OTHERS!`
-					: (isChaosMode() ? 'SHARED CHAOS — SLICE EVERYTHING!' : 'SHARED 5 MIN TIMED!'),
-				2600
-			);
 		}
 
 		function finishMpMatch(room) {
 			handleCanvasPointerUp();
 			saveProfile();
 			const won = room.winnerId === CLIENT_ID;
+			const isHost = room.hostId === CLIENT_ID;
+
 			$('#resultTitle').textContent = won ? 'VICTORY!' : 'MATCH OVER';
 			$('#resultSub').textContent = won ? 'You Won The Shared Arena!' : `Winner: ${room.winner}`;
 			$('.final-score-lbl').textContent = formatNumber(state.game.score);
 			$('.high-score-lbl').textContent = `${room.winReason} • Cubes: ${state.game.cubeCount}`;
-			mp.room = null;
-			mp.inMatch = false;
-			mp.matchId = 0;
+
+			const againBtn = $('.play-again-btn');
+			if (isHost) {
+				againBtn.textContent = 'REMATCH (HOST)';
+				againBtn.disabled = false;
+			} else {
+				againBtn.textContent = 'WAITING FOR HOST REMATCH...';
+				againBtn.disabled = true;
+			}
+
 			mpHudNode.classList.remove('active');
 			chaosHudNode.classList.remove('active');
 			colorBannerNode.classList.remove('active');
 			spectateBannerNode.classList.remove('active');
+			countdownOverlay.classList.remove('active');
 			setActiveMenu(MENU_SCORE);
+		}
+
+		async function startOrRematchMpRoom() {
+			if (!mp.room || mp.starting) return;
+			mp.starting = true;
+			mp.reqSeq++;
+			stopMpPolling();
+			const res = await apiCall({ action: 'mp_start', code: mp.room.code, clientId: CLIENT_ID });
+			mp.starting = false;
+			if (!res.ok) {
+				showToast(res.error);
+				scheduleMpPoll(700);
+				return;
+			}
+			if (res.serverTime) mp.serverOffsetMs = res.serverTime - Date.now();
+			mp.room = res.room;
+			launchMpMatch(res.room);
+			scheduleMpPoll(210);
 		}
 
 		handleClick($('#mpCreateBtn'), async () => {
 			$('#mpMsg').textContent = 'Creating room...';
 			state.game.eliminated = false;
-			mp.inMatch = false; mp.matchId = 0; mp.lastEventId = 0;
+			mp.inMatch = false; mp.matchId = 0; mp.lastEventId = 0; mp.lastSlashId = 0;
 			const res = await apiCall({
 				action: 'mp_create', clientId: CLIENT_ID, username: getPlayerName(), mode: $('#mpModeSelect').value
 			});
@@ -2603,7 +3206,7 @@
 			mp.room = res.room;
 			mp.myColor = res.room.players[CLIENT_ID].color;
 			renderMpLobby();
-			scheduleMpPoll(700);
+			scheduleMpPoll(650);
 		});
 
 		handleClick($('#mpJoinBtn'), async () => {
@@ -2611,7 +3214,7 @@
 			if (code.length < 4) { $('#mpMsg').textContent = 'Enter 4-character room code.'; return; }
 			$('#mpMsg').textContent = 'Joining...';
 			state.game.eliminated = false;
-			mp.inMatch = false; mp.matchId = 0; mp.lastEventId = 0;
+			mp.inMatch = false; mp.matchId = 0; mp.lastEventId = 0; mp.lastSlashId = 0;
 			const res = await apiCall({ action: 'mp_join', code, clientId: CLIENT_ID, username: getPlayerName() });
 			if (!res.ok) { $('#mpMsg').textContent = res.error; return; }
 			$('#mpMsg').textContent = '';
@@ -2619,38 +3222,16 @@
 			mp.room = res.room;
 			mp.myColor = res.room.players[CLIENT_ID].color;
 			renderMpLobby();
-			scheduleMpPoll(700);
+			scheduleMpPoll(650);
 		});
 
-		handleClick($('#mpStartBtn'), async () => {
-			if (!mp.room || mp.starting) return;
-			mp.starting = true;
-			mp.reqSeq++;
-			stopMpPolling();
-			const res = await apiCall({ action: 'mp_start', code: mp.room.code, clientId: CLIENT_ID });
-			mp.starting = false;
-			if (!res.ok) { showToast(res.error); scheduleMpPoll(700); return; }
-			if (res.serverTime) mp.serverOffsetMs = res.serverTime - Date.now();
-			mp.room = res.room;
-			launchMpMatch(res.room);
-			scheduleMpPoll(240);
-		});
-
-		handleClick($('#mpLeaveBtn'), async () => {
-			if (mp.room) {
-				const code = mp.room.code;
-				mp.reqSeq++;
-				stopMpPolling();
-				mp.room = null; mp.inMatch = false; mp.matchId = 0;
-				apiCall({ action: 'mp_leave', code, clientId: CLIENT_ID });
-			}
-			renderMpLobby();
-		});
+		handleClick($('#mpStartBtn'), () => startOrRematchMpRoom());
+		handleClick($('#mpLeaveBtn'), () => { leaveCurrentMpRoom(); renderMpLobby(); });
 
 		// Navigation
 		handleClick($('.open-play-btn'),   () => setActiveMenu(MENU_PLAY));
 		handleClick($('.open-ai-btn'),     () => setActiveMenu(MENU_AI));
-		handleClick($('.open-blades-btn'), () => setActiveMenu(MENU_BLADES));
+		handleClick($('.open-themes-btn'), () => setActiveMenu(MENU_THEMES));
 		handleClick($('.open-auth-btn'),   () => setActiveMenu(MENU_AUTH));
 		handleClick($('.open-lb-btn'),     () => { activeLbScope = navigator.onLine ? 'global' : 'offline'; setActiveMenu(MENU_LB); renderLeaderboard(); });
 		handleClick($('.open-mp-btn'),     () => { renderMpLobby(); setActiveMenu(MENU_MP); });
@@ -2665,11 +3246,20 @@
 		handleClick($('.resume-btn'), () => resumeGame());
 		handleClick($('.menu-btn--pause'), () => { saveProfile(); resetAllTargets(); setActiveMenu(MENU_MAIN); });
 		handleClick($('.play-again-btn'), () => {
-			if (isOnlineMpMode()) { renderMpLobby(); setActiveMenu(MENU_MP); }
-			else if (isAiMode()) { startAiMatch(); }
-			else { setActiveMenu(null); resetGame(); }
+			if (isOnlineMpMode() && mp.room) {
+				if (mp.room.hostId === CLIENT_ID) startOrRematchMpRoom();
+			} else if (isOnlineMpMode()) {
+				renderMpLobby(); setActiveMenu(MENU_MP);
+			} else if (isAiMode()) {
+				startAiMatch();
+			} else {
+				setActiveMenu(null); resetGame();
+			}
 		});
-		handleClick($('.menu-btn--score'), () => setActiveMenu(MENU_MAIN));
+		handleClick($('.menu-btn--score'), () => {
+			if (mp.room) leaveCurrentMpRoom();
+			setActiveMenu(MENU_MAIN);
+		});
 
 		// ============================================================================
 		// GAME ACTIONS
@@ -2759,6 +3349,8 @@
 			$('#resultSub').textContent = `Peak Speed: ${getDifficultySpeed().toFixed(2)}x`;
 			$('.final-score-lbl').textContent = formatNumber(state.game.score);
 			$('.high-score-lbl').textContent = isNewBest ? 'NEW HIGH SCORE!' : `High Score: ${formatNumber(best)}`;
+			$('.play-again-btn').textContent = 'PLAY AGAIN';
+			$('.play-again-btn').disabled = false;
 			setActiveMenu(MENU_SCORE);
 		}
 
@@ -2767,7 +3359,7 @@
 		});
 
 		// ============================================================================
-		// CORE GAME TICK (60 FPS + SHARED-SCREEN ARENA + SELF-HEALING PRISM BOSS)
+		// CORE GAME TICK (60 FPS + SYNCED COUNTDOWN + LIVE SLASH BROADCAST)
 		// ============================================================================
 		let spawnTime = 0;
 		const pointerDelta = { x: 0, y: 0 };
@@ -2840,11 +3432,25 @@
 		function tick(width, height, simTime, simSpeed, lag, rawFrameTime) {
 			state.game.time += simTime;
 			if (prismHitSyncCooldown > 0) prismHitSyncCooldown -= rawFrameTime;
+			if (mp.slashSendCooldown > 0) mp.slashSendCooldown -= rawFrameTime;
 
 			const matchElapsed = getMatchElapsedMs();
+			const inCountdown = isInGame() && isOnlineMpMode() && matchElapsed < 0;
 			const centerX = width / 2, centerY = height / 2;
 
-			if (isInGame() && !state.game.eliminated) {
+			// Synced 3-2-1 Countdown Overlay for Shared-Screen MP
+			if (inCountdown) {
+				countdownOverlay.classList.add('active');
+				const secLeft = Math.ceil(-matchElapsed / 1000);
+				countdownNumNode.textContent = secLeft > 0 ? String(secLeft) : 'GO!';
+				countdownSubNode.textContent = isColoredMode()
+					? `YOUR COLOR: ${mp.myColor} • BOUNCE OTHERS`
+					: (isChaosMode() ? 'SHARED CHAOS ARENA' : 'SHARED TIMED ARENA');
+			} else {
+				countdownOverlay.classList.remove('active');
+			}
+
+			if (isInGame() && !state.game.eliminated && !inCountdown) {
 				state.game.elapsedMs += rawFrameTime;
 
 				let buffDirty = false;
@@ -2924,6 +3530,17 @@
 			const pointerSpeed = Math.hypot(pointerDelta.x, pointerDelta.y);
 			const pointerSpeedScaled = pointerSpeed * forceMultiplier;
 
+			// Broadcast live blade swipe in Online MP so opponents see your slashes on the shared screen
+			if (isInGame() && isOnlineMpMode() && !inCountdown && !state.game.eliminated && pointerIsDown && pointerSpeed > 26 && mp.slashSendCooldown <= 0 && lastPointer) {
+				mp.slashSendCooldown = 190;
+				mp.pendingSlash = {
+					x1: lastPointer.x - pointerDelta.x * 0.4,
+					y1: lastPointer.y - pointerDelta.y * 0.4,
+					x2: pointerScene.x,
+					y2: pointerScene.y
+				};
+			}
+
 			touchPoints.forEach(p => p.life -= simTime);
 			if (pointerIsDown) touchPoints.push({ x: pointerScene.x, y: pointerScene.y, life: touchPointLife });
 			while (touchPoints[0] && touchPoints[0].life <= 0) touchPoints.shift();
@@ -2937,48 +3554,50 @@
 			// SPAWNING
 			// ====================
 			if (isInGame() && isArenaMode()) {
-				while (mp.pendingSuperSpawns.length > 0) {
-					spawnSharedSuperCube(mp.pendingSuperSpawns.shift());
-				}
+				if (!inCountdown) {
+					while (mp.pendingSuperSpawns.length > 0) {
+						spawnSharedSuperCube(mp.pendingSuperSpawns.shift());
+					}
 
-				const onlinePrismActive = isOnlineMpMode() && !!(mp.room && mp.room.prismActive);
-				const aiPrismActive = isAiMode() && ai.prismTimerMs > 0;
-				const prismActiveNow = isChaosMode() && (onlinePrismActive || aiPrismActive);
-				const hasPrismOnScreen = targets.some(t => t.kind === 'prism_boss');
+					const onlinePrismActive = isOnlineMpMode() && !!(mp.room && mp.room.prismActive);
+					const aiPrismActive = isAiMode() && ai.prismTimerMs > 0;
+					const prismActiveNow = isChaosMode() && (onlinePrismActive || aiPrismActive);
+					const hasPrismOnScreen = targets.some(t => t.kind === 'prism_boss');
 
-				if ((mp.pendingPrismSpawn || prismActiveNow) && !hasPrismOnScreen) {
-					mp.pendingPrismSpawn = false;
-					const t = acquireTarget(PRISM_C, false);
-					t.uid = 'prism_boss';
-					t.kind = 'prism_boss';
-					t.ownerColorName = null;
-					t.health = 9999; t.maxHealth = 9999;
-					t.scaleX = t.scaleY = t.scaleZ = 1.65;
-					applyTargetStyle(t);
-					t.x = 0; t.y = SHARED_ARENA_HALF_H * 0.55; t.z = 0;
-					t.xD = 0; t.yD = -18;
-					t.rotateXD = 0.03; t.rotateYD = 0.04;
-					targets.push(t);
-				} else if (!prismActiveNow && hasPrismOnScreen) {
-					for (let k = targets.length - 1; k >= 0; k--) {
-						if (targets[k].kind === 'prism_boss') {
-							createBurst(targets[k], 1.45);
-							sparkBurst(targets[k].projected.x, targets[k].projected.y, 20, 18);
-							returnTarget(targets[k]);
-							targets.splice(k, 1);
+					if ((mp.pendingPrismSpawn || prismActiveNow) && !hasPrismOnScreen) {
+						mp.pendingPrismSpawn = false;
+						const t = acquireTarget(PRISM_C, false, 'menger');
+						t.uid = 'prism_boss';
+						t.kind = 'prism_boss';
+						t.ownerColorName = null;
+						t.health = 9999; t.maxHealth = 9999;
+						t.scaleX = t.scaleY = t.scaleZ = 1.65;
+						applyTargetStyle(t);
+						t.x = 0; t.y = SHARED_ARENA_HALF_H * 0.55; t.z = 0;
+						t.xD = 0; t.yD = -18;
+						t.rotateXD = 0.03; t.rotateYD = 0.04;
+						targets.push(t);
+					} else if (!prismActiveNow && hasPrismOnScreen) {
+						for (let k = targets.length - 1; k >= 0; k--) {
+							if (targets[k].kind === 'prism_boss') {
+								createBurst(targets[k], 1.45);
+								sparkBurst(targets[k].projected.x, targets[k].projected.y, 20, 18);
+								returnTarget(targets[k]);
+								targets.splice(k, 1);
+							}
 						}
 					}
-				}
 
-				let catchupCap = 0;
-				while (matchElapsed >= mp.nextSharedSpawnMs && catchupCap < 3) {
-					catchupCap++;
-					if (matchElapsed - mp.nextSharedSpawnMs < 4000) {
-						spawnSharedCube(mp.sharedSpawnIndex, mp.nextSharedSpawnMs);
+					let catchupCap = 0;
+					while (matchElapsed >= mp.nextSharedSpawnMs && catchupCap < 4) {
+						catchupCap++;
+						if (matchElapsed - mp.nextSharedSpawnMs < 2400) {
+							spawnSharedCube(mp.sharedSpawnIndex, mp.nextSharedSpawnMs, matchElapsed);
+						}
+						mp.sharedSpawnIndex++;
+						const stepMs = Math.max(460, 1180 - mp.sharedSpawnIndex * 4.5);
+						mp.nextSharedSpawnMs += stepMs;
 					}
-					mp.sharedSpawnIndex++;
-					const stepMs = Math.max(460, 1180 - mp.sharedSpawnIndex * 4.5);
-					mp.nextSharedSpawnMs += stepMs;
 				}
 			} else {
 				spawnTime -= simTime;
@@ -3015,8 +3634,8 @@
 				const target = targets[i];
 
 				if (target.kind === 'prism_boss') {
-					const goalX = Math.sin(matchElapsed * 0.0018) * 165;
-					const goalY = -45 + Math.cos(matchElapsed * 0.0025) * 105;
+					const goalX = Math.sin(Math.max(0, matchElapsed) * 0.0018) * 165;
+					const goalY = -45 + Math.cos(Math.max(0, matchElapsed) * 0.0025) * 105;
 					const damp = Math.pow(0.9, simSpeed);
 					target.xD = (target.xD + (goalX - target.x) * 0.012 * simSpeed) * damp;
 					target.yD = (target.yD + (goalY - target.y) * 0.012 * simSpeed) * damp;
@@ -3052,13 +3671,13 @@
 					const droppedColor = target.ownerColorName;
 					returnTarget(target);
 
-					if (isInGame() && !state.game.eliminated) {
+					if (isInGame() && !state.game.eliminated && !inCountdown) {
 						if (isOnlineMpMode() && (isTimedMode() || (isChaosMode() && droppedKind === 'super_chaos' && droppedColor === mp.myColor))) {
 							mp.pendingDrops.push({
 								uid: droppedUid,
 								kind: droppedKind,
 								ownerColorName: droppedColor,
-								expiresAt: performance.now() + 450
+								expiresAt: performance.now() + 500
 							});
 						} else {
 							const ended = applyDroppedCubePenalty(droppedKind, droppedColor);
@@ -3068,7 +3687,7 @@
 					continue;
 				}
 
-				if (state.game.eliminated) continue;
+				if (state.game.eliminated || inCountdown) continue;
 
 				const hitTestCount = Math.max(1, Math.ceil(pointerSpeed / targetRadius * 2));
 				const scaledHitRadius = activeHitRadius * (target.scaleX || 1);
@@ -3125,7 +3744,7 @@
 									target.yD += clamp(pointerDeltaScaled.y * 0.24, -16, 16);
 									sparkBurst(hitX, hitY, 14, sparkSpeed * 1.25);
 									if (isOnlineMpMode() && prismHitSyncCooldown <= 0) {
-										prismHitSyncCooldown = 260;
+										prismHitSyncCooldown = 250;
 										mp.outgoingQueue.push({ type: 'prism_hit', dx: pointerDelta.x, dy: pointerDelta.y });
 										flushMpSync();
 									}
@@ -3137,13 +3756,13 @@
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 12, sparkSpeed);
 									if (isOnlineMpMode() && target.uid) {
-										mp.outgoingQueue.push({ type: 'break', uid: target.uid, dx: pointerDelta.x, dy: pointerDelta.y });
+										mp.outgoingQueue.push({ type: 'break', uid: target.uid, countCut: false, dx: pointerDelta.x, dy: pointerDelta.y });
 										flushMpSync();
 									}
 									targets.splice(i, 1); returnTarget(target);
 									if (!consumeShield('IRON CURSE')) {
 										state.game.curseMs = 6500; state.game.shatterMs = 0;
-										showToast('IRON CURSE! CUBES HARDENED!', 1700);
+										showToast('IRON CURSE! TARGETS HARDENED!', 1700);
 										renderBuffHud();
 									}
 									continue targetLoop;
@@ -3154,7 +3773,7 @@
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 14, sparkSpeed * 1.2);
 									if (isOnlineMpMode() && target.uid) {
-										mp.outgoingQueue.push({ type: 'break', uid: target.uid, dx: pointerDelta.x, dy: pointerDelta.y });
+										mp.outgoingQueue.push({ type: 'break', uid: target.uid, countCut: false, dx: pointerDelta.x, dy: pointerDelta.y });
 										flushMpSync();
 									}
 									targets.splice(i, 1); returnTarget(target);
@@ -3172,7 +3791,7 @@
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 14, sparkSpeed * 1.3);
 									if (isOnlineMpMode() && target.uid) {
-										mp.outgoingQueue.push({ type: 'break', uid: target.uid, dx: pointerDelta.x, dy: pointerDelta.y });
+										mp.outgoingQueue.push({ type: 'break', uid: target.uid, countCut: false, dx: pointerDelta.x, dy: pointerDelta.y });
 										flushMpSync();
 									}
 									targets.splice(i, 1); returnTarget(target);
@@ -3187,7 +3806,7 @@
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 14, sparkSpeed * 1.2);
 									if (isOnlineMpMode() && target.uid) {
-										mp.outgoingQueue.push({ type: 'break', uid: target.uid, dx: pointerDelta.x, dy: pointerDelta.y });
+										mp.outgoingQueue.push({ type: 'break', uid: target.uid, countCut: false, dx: pointerDelta.x, dy: pointerDelta.y });
 										flushMpSync();
 									}
 									targets.splice(i, 1); returnTarget(target);
@@ -3203,7 +3822,7 @@
 									createBurst(target, forceMultiplier);
 									sparkBurst(hitX, hitY, 16, sparkSpeed * 1.35);
 									if (isOnlineMpMode() && target.uid) {
-										mp.outgoingQueue.push({ type: 'break', uid: target.uid, dx: pointerDelta.x, dy: pointerDelta.y });
+										mp.outgoingQueue.push({ type: 'break', uid: target.uid, countCut: false, dx: pointerDelta.x, dy: pointerDelta.y });
 										flushMpSync();
 									}
 									targets.splice(i, 1); returnTarget(target);
@@ -3223,7 +3842,7 @@
 									sparkBurst(hitX, hitY, 9, sparkSpeed);
 
 									if (isOnlineMpMode() && target.uid) {
-										mp.outgoingQueue.push({ type: 'break', uid: target.uid, dx: pointerDelta.x, dy: pointerDelta.y });
+										mp.outgoingQueue.push({ type: 'break', uid: target.uid, countCut: true, dx: pointerDelta.x, dy: pointerDelta.y });
 										if (target.wireframe) mp.outgoingQueue.push({ type: 'slowmo' });
 										flushMpSync();
 									}
@@ -3324,7 +3943,7 @@
 		}
 
 		// ============================================================================
-		// DRAW (3D CUBES + SPECIAL LABELS + REMOTE SLASHES + BLADE COSMETICS)
+		// DRAW (3D SHAPES + LABELS + LIVE OPPONENT SLASHES + BLADE COSMETICS)
 		// ============================================================================
 		function draw(ctx) {
 			ctx.lineJoin = 'bevel';
@@ -3343,7 +3962,7 @@
 				else ctx.fill();
 			});
 
-			// 3D Polygons
+			// 3D Polygons (supports both triangles & quads for all 9 shapes)
 			const prismRgb = hslToRgbObj(nowHue);
 			allPolys.forEach(p => {
 				if (!p.wireframe && p.normalCamera.z < 0) return;
@@ -3358,7 +3977,7 @@
 
 				if (!p.wireframe) {
 					const normalLight = p.normalWorld.y * 0.5 + p.normalWorld.z * -0.5;
-					const lightness = normalLight > 0 ? 0.12 : ((normalLight ** 32 - normalLight) / 2) * 0.88 + 0.12;
+					const lightness = normalLight > 0 ? 0.14 : ((normalLight ** 32 - normalLight) / 2) * 0.86 + 0.14;
 					ctx.fillStyle = shadeColor(p.isPrism ? prismRgb : p.color, lightness);
 				}
 
@@ -3568,6 +4187,7 @@
 		}
 
 		// Boot
+		applyBackgroundTheme();
 		updateUserBadge();
 		renderMenus();
 		setupCanvases();
